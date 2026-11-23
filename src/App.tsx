@@ -158,6 +158,10 @@ function App() {
         {/* Yard Management — 允许不带 /portal 前缀直接访问 */}
         <Route path="yard/entry-list" element={<EntryList />} />
         <Route path="yard/entry-detail/:id" element={<EntryDetail />} />
+        {/* Shipping — Domestic Tracking / International Tracking / Freight Quote */}
+        <Route path="shipping/shipments-list" element={<ShipmentsList />} />
+        <Route path="international-new/tracking" element={<ShipmentTracking />} />
+        <Route path="outbound/freight-quote" element={<FreightQuote />} />
       </Route>
     </Routes>
   )
