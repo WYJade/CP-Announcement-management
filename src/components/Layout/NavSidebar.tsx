@@ -170,17 +170,10 @@ const menuItems: MenuItem[] = [
     icon: <Building size={16} />,
     expandable: true,
     children: [
-      { id: 'equip-history', label: 'Equipment History Report' },
-      { id: 'equip-report', label: 'Equipment Report' },
-      { id: 'yard-status', label: 'Yard Status Report' },
-      { id: 'yard-check', label: 'Yard Check Report' },
       { id: 'location-status', label: 'Location Status' },
       { id: 'equip-activity', label: 'Equipment Activity' },
-      { id: 'equip-sla', label: 'Equipment SLA Report' },
       { id: 'dock-suggestion', label: 'Dock Suggestion Command' },
       { id: 'appt-report', label: 'Appointment Report' },
-      { id: 'yard-traffic', label: 'Yard Traffic Report' },
-      { id: 'driver-disc', label: 'Driver Discrepancy Report' },
     ],
   },
 
@@ -193,11 +186,6 @@ const menuItems: MenuItem[] = [
     children: [
       { id: 'rma', label: 'RMA' },
       { id: 'traveler-id', label: 'Traveler ID' },
-      { id: 'return-report', label: 'Return Report' },
-      { id: 'restock', label: 'Restock Report' },
-      { id: 'adjustment', label: 'Adjustment Report' },
-      { id: 'scrap', label: 'Scrap Report' },
-      { id: 'service-claim', label: 'Service Claim Report' },
     ],
   },
 
@@ -216,7 +204,7 @@ const menuItems: MenuItem[] = [
     ],
   },
 
-  // ── Retail Fulfillment (after Finance, before Integration)
+  // ── Retail Operations ─────────────────────────────────────────────────────
   {
     id: 'performance',
     label: 'Retail Operations',
@@ -228,10 +216,14 @@ const menuItems: MenuItem[] = [
       { id: 'damaged-box', label: 'Damaged Box Detection' },
       { id: 'recovery-portal', label: 'Recovery Portal' },
       { id: 'deductions', label: 'Deductions' },
+      { id: 'retail-lead-time',    label: 'Lead Time Analysis',  path: '/insights/lead-time' },
+      { id: 'retail-penalties',    label: 'Penalties',           path: '/insights/penalties' },
+      { id: 'retail-routing',      label: 'Routing Report',      path: '/insights/routing' },
+      { id: 'retail-root-cause',   label: 'Root Cause Analysis', path: '/insights/root-cause' },
     ],
   },
 
-  // ── Insights (Dashboards + Reports, before Integration) ──────────────────
+  // ── Insights (Dashboards + Reports) ──────────────────────────────────────
   {
     id: 'insights',
     label: 'Insights',
@@ -242,12 +234,25 @@ const menuItems: MenuItem[] = [
       { id: 'insights-kpi',     label: 'KPI',            path: '/insights/kpi' },
       { id: 'insights-otif',    label: 'OTIF',           path: '/insights/otif' },
       { id: 'insights-ticket',  label: 'Ticket Insights',path: '/insights/ticket' },
+
       { id: 'insights-reports-header', label: 'Reports', groupLabel: true },
-      { id: 'insights-otif-summary',   label: 'OTIF Summary',      path: '/insights/otif-summary' },
-      { id: 'insights-lead-time',      label: 'Lead Time Analysis', path: '/insights/lead-time' },
-      { id: 'insights-penalties',      label: 'Penalties',          path: '/insights/penalties' },
-      { id: 'insights-routing',        label: 'Routing Report',     path: '/insights/routing' },
-      { id: 'insights-root-cause',     label: 'Root Cause Analysis',path: '/insights/root-cause' },
+      { id: 'insights-otif-summary', label: 'OTIF Summary', path: '/insights/otif-summary' },
+
+      { id: 'insights-returns-header', label: 'Returns Reports', groupLabel: true },
+      { id: 'insights-return-report',  label: 'Return Report' },
+      { id: 'insights-restock',        label: 'Restock Report' },
+      { id: 'insights-adjustment',     label: 'Adjustment Report' },
+      { id: 'insights-scrap',          label: 'Scrap Report' },
+      { id: 'insights-service-claim',  label: 'Service Claim Report' },
+
+      { id: 'insights-yard-header',   label: 'Yard Reports', groupLabel: true },
+      { id: 'insights-equip-history', label: 'Equipment History Report' },
+      { id: 'insights-equip-report',  label: 'Equipment Report' },
+      { id: 'insights-yard-status',   label: 'Yard Status Report' },
+      { id: 'insights-yard-check',    label: 'Yard Check Report' },
+      { id: 'insights-equip-sla',     label: 'Equipment SLA Report' },
+      { id: 'insights-yard-traffic',  label: 'Yard Traffic Report' },
+      { id: 'insights-driver-disc',   label: 'Driver Discrepancy Report' },
     ],
   },
 
