@@ -41,6 +41,7 @@ import RoleManagement from './components/System/RoleManagement'
 import OrderEntry from './components/Orders/OrderEntry'
 import EntryList from './components/Yard/EntryList'
 import EntryDetail from './components/Yard/EntryDetail'
+import SalesOrderPage from './components/Orders/SalesOrder'
 import InsightsSubPage from './components/Insights/InsightsSubPage'
 
 import LandingPage from './components/Landing/LandingPage'
@@ -75,6 +76,7 @@ function App() {
         {/* Sales Orders */}
         <Route path="sales/wholesale" element={<WholesaleOrders />} />
         <Route path="sales/retail" element={<RetailOrders />} />
+        <Route path="sales/sales-order" element={<SalesOrderPage />} />
 
         {/* Outbound */}
         <Route path="outbound/inquiry" element={<OutboundInquiry />} />
@@ -162,6 +164,12 @@ function App() {
         <Route path="shipping/shipments-list" element={<ShipmentsList />} />
         <Route path="international-new/tracking" element={<ShipmentTracking />} />
         <Route path="outbound/freight-quote" element={<FreightQuote />} />
+        {/* Sales Order */}
+        <Route path="sales/wholesale" element={<WholesaleOrders />} />
+        <Route path="sales/retail" element={<RetailOrders />} />
+        <Route path="sales/sales-order" element={<SalesOrderPage />} />
+        {/* Inbound Inquiry */}
+        <Route path="inbound/inquiry" element={<InboundInquiry />} />
       </Route>
     </Routes>
   )

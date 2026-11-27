@@ -86,7 +86,7 @@ const menuItems: MenuItem[] = [
     children: [
       { id: 'wholesale', label: 'Wholesale Orders', path: '/sales/wholesale' },
       { id: 'retail', label: 'Retail Orders', path: '/sales/retail' },
-      { id: 'sales-order', label: 'Sales Order' },
+      { id: 'sales-order', label: 'Sales Order', path: '/sales/sales-order' },
       { id: 'order-routing', label: 'Order Routing' },
     ],
   },
@@ -104,6 +104,7 @@ const menuItems: MenuItem[] = [
     expandable: true,
     children: [
       { id: 'inbound-inquiry', label: 'Inquiry', path: '/inbound/inquiry' },
+      { id: 'yard-entry-list', label: 'Entry Monitor', path: '/yard/entry-list' },
       { id: 'inbound-schedule', label: 'Schedule Summary' },
       { id: 'inbound-received', label: 'Received Summary' },
       { id: 'receipt-entry', label: 'Receipt Entry' },
@@ -169,7 +170,6 @@ const menuItems: MenuItem[] = [
     icon: <Building size={16} />,
     expandable: true,
     children: [
-      { id: 'yard-entry-list', label: 'Entry Monitor', path: '/yard/entry-list' },
       { id: 'equip-history', label: 'Equipment History Report' },
       { id: 'equip-report', label: 'Equipment Report' },
       { id: 'yard-status', label: 'Yard Status Report' },
