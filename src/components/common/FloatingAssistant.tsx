@@ -12,7 +12,7 @@ function getPageLabel(pathname: string): string {
   if (pathname.startsWith('/inbound')) return 'Inbound'
   if (pathname.startsWith('/inventory')) return 'Inventory'
   if (pathname.startsWith('/outbound')) return 'Outbound'
-  if (pathname.startsWith('/international-new/tracking')) return 'Shipment Tracking'
+  if (pathname.startsWith('/international-new/tracking')) return 'International Tracking'
   if (pathname.startsWith('/international')) return 'International'
   if (pathname.startsWith('/finance')) return 'Finance'
   if (pathname.startsWith('/support')) return 'Service & Support'

@@ -33,7 +33,7 @@ function getPageLabel(pathname: string): string {
     '/': 'Home', '/home': 'Home', '/dashboard/otif': 'OTIF Dashboard', '/dashboard/kpi': 'KPI Dashboard',
     '/insights': 'Insights', '/inbound/inquiry': 'Inbound Inquiry', '/inventory/activity': 'Inventory Activity',
     '/outbound/inquiry': 'Outbound Inquiry', '/outbound/freight-quote': 'Freight Quote',
-    '/international-new/tracking': 'Shipment Tracking', '/finance/invoices': 'Invoice',
+    '/international-new/tracking': 'International Tracking', '/finance/invoices': 'Invoice',
     '/support/requests': 'My Requests', '/sales/wholesale': 'Wholesale Orders', '/sales/retail': 'Retail Orders',
     '/shipping/shipments': 'Shipments', '/shipping/tracking': 'Tracking', '/agents': 'AI Agents',
     '/finance/claims': 'Claims',
@@ -52,7 +52,7 @@ function getChatPageLabel(pathname: string): string {
   if (pathname.startsWith('/inbound')) return 'Inbound'
   if (pathname.startsWith('/inventory')) return 'Inventory'
   if (pathname.startsWith('/outbound')) return 'Outbound'
-  if (pathname.startsWith('/international-new/tracking')) return 'Shipment Tracking'
+  if (pathname.startsWith('/international-new/tracking')) return 'International Tracking'
   if (pathname.startsWith('/international')) return 'International'
   if (pathname.startsWith('/finance')) return 'Finance'
   if (pathname.startsWith('/support')) return 'Service & Support'
