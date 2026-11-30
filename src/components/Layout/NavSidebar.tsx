@@ -105,6 +105,8 @@ const menuItems: MenuItem[] = [
     children: [
       { id: 'inbound-inquiry', label: 'Inquiry', path: '/inbound/inquiry' },
       { id: 'yard-entry-list', label: 'Entry Monitor', path: '/yard/entry-list' },
+      { id: 'location-status', label: 'Location Status' },
+      { id: 'equip-activity',  label: 'Equipment Activity' },
       { id: 'inbound-schedule', label: 'Schedule Summary' },
       { id: 'inbound-received', label: 'Received Summary' },
       { id: 'receipt-entry', label: 'Receipt Entry' },
@@ -163,19 +165,10 @@ const menuItems: MenuItem[] = [
 
   // ── Automation — removed, Automated Order Entry moved to Outbound ─────────
 
-  // ── Yard Management (after Outbound, before Returns) ─────────────────────
-  {
-    id: 'yard',
-    label: 'Yard Management',
-    icon: <Building size={16} />,
-    expandable: true,
-    children: [
-      { id: 'location-status', label: 'Location Status' },
-      { id: 'equip-activity', label: 'Equipment Activity' },
-      { id: 'dock-suggestion', label: 'Dock Suggestion Command' },
-      { id: 'appt-report', label: 'Appointment Report' },
-    ],
-  },
+  // ── Yard Management — 隐藏（菜单已拆分至 Inbound 和 Insights）────────────
+  // {
+  //   id: 'yard', label: 'Yard Management', ...
+  // }
 
   // ── Returns ────────────────────────────────────────────────────────────────
   {
@@ -245,14 +238,16 @@ const menuItems: MenuItem[] = [
       { id: 'insights-scrap',          label: 'Scrap Report' },
       { id: 'insights-service-claim',  label: 'Service Claim Report' },
 
-      { id: 'insights-yard-header',   label: 'Yard Reports', groupLabel: true },
-      { id: 'insights-equip-history', label: 'Equipment History Report' },
-      { id: 'insights-equip-report',  label: 'Equipment Report' },
-      { id: 'insights-yard-status',   label: 'Yard Status Report' },
-      { id: 'insights-yard-check',    label: 'Yard Check Report' },
-      { id: 'insights-equip-sla',     label: 'Equipment SLA Report' },
-      { id: 'insights-yard-traffic',  label: 'Yard Traffic Report' },
-      { id: 'insights-driver-disc',   label: 'Driver Discrepancy Report' },
+      { id: 'insights-yard-header',      label: 'Yard Reports',                groupLabel: true },
+      { id: 'insights-equip-history',    label: 'Equipment History Report' },
+      { id: 'insights-equip-report',     label: 'Equipment Report' },
+      { id: 'insights-yard-status',      label: 'Yard Status Report' },
+      { id: 'insights-yard-check',       label: 'Yard Check Report' },
+      { id: 'insights-equip-sla',        label: 'Equipment SLA Report' },
+      { id: 'insights-yard-traffic',     label: 'Yard Traffic Report' },
+      { id: 'insights-driver-disc',      label: 'Driver Discrepancy Report' },
+      { id: 'insights-dock-suggestion',  label: 'Dock Suggestion Compliance' },
+      { id: 'insights-appt-report',      label: 'Appointment Report' },
     ],
   },
 
