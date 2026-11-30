@@ -216,6 +216,7 @@ const menuItems: MenuItem[] = [
       { id: 'damaged-box', label: 'Damaged Box Detection' },
       { id: 'recovery-portal', label: 'Recovery Portal' },
       { id: 'deductions', label: 'Deductions' },
+      { id: 'retail-otif-summary',  label: 'OTIF Summary',       path: '/insights/otif-summary' },
       { id: 'retail-lead-time',    label: 'Lead Time Analysis',  path: '/insights/lead-time' },
       { id: 'retail-penalties',    label: 'Penalties',           path: '/insights/penalties' },
       { id: 'retail-routing',      label: 'Routing Report',      path: '/insights/routing' },
@@ -236,7 +237,6 @@ const menuItems: MenuItem[] = [
       { id: 'insights-ticket',  label: 'Ticket Insights',path: '/insights/ticket' },
 
       { id: 'insights-reports-header', label: 'Reports', groupLabel: true },
-      { id: 'insights-otif-summary', label: 'OTIF Summary', path: '/insights/otif-summary' },
 
       { id: 'insights-returns-header', label: 'Returns Reports', groupLabel: true },
       { id: 'insights-return-report',  label: 'Return Report' },
