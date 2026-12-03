@@ -406,7 +406,7 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
 
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center px-4" onClick={onClose}>
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <h3 className="text-sm font-bold text-gray-900">Item Level Details - Order: {order.orderNo}</h3>
@@ -514,7 +514,7 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
                           <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${STATUS_CLS[r.invoiceStatus] ?? 'bg-gray-100 text-gray-500'}`}>{r.invoiceStatus}</span>
                         </td>
                         <td className="py-2.5 px-3 font-medium text-gray-800">{r.itemName}</td>
-                        <td className="py-2.5 px-3 text-gray-600 max-w-[220px] truncate" title={r.description}>{r.description}</td>
+                        <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap" title={r.description}>{r.description}</td>
                         <td className="py-2.5 px-3 text-gray-600">{r.uom}</td>
                         <td className="py-2.5 px-3 font-medium text-gray-700">{r.priceOrMarkup}</td>
                         <td className="py-2.5 px-3 text-gray-700">{r.qty.toLocaleString()}</td>

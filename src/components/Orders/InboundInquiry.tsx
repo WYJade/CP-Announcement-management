@@ -200,7 +200,7 @@ function ItemLevelModal({ record, onClose }: { record: InboundRecord; onClose: (
 
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center px-4" onClick={onClose}>
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[80vh] flex flex-col" onClick={e => e.stopPropagation()}>
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
@@ -296,7 +296,7 @@ function ItemLevelModal({ record, onClose }: { record: InboundRecord; onClose: (
                           <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${STATUS_CLS[r.invoiceStatus] ?? 'bg-gray-100 text-gray-500'}`}>{r.invoiceStatus}</span>
                         </td>
                         <td className="py-2.5 px-3 font-medium text-gray-800 border-r border-gray-100">{r.itemName}</td>
-                        <td className="py-2.5 px-3 text-gray-600 max-w-[220px] truncate border-r border-gray-100" title={r.description}>{r.description}</td>
+                        <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap border-r border-gray-100" title={r.description}>{r.description}</td>
                         <td className="py-2.5 px-3 text-gray-600 border-r border-gray-100">{r.uom}</td>
                         <td className="py-2.5 px-3 font-medium text-gray-700 border-r border-gray-100">{r.priceOrMarkup}</td>
                         <td className="py-2.5 px-3 text-gray-700 border-r border-gray-100">{r.qty.toLocaleString()}</td>
@@ -308,9 +308,6 @@ function ItemLevelModal({ record, onClose }: { record: InboundRecord; onClose: (
               )}
             </div>
             {/* horizontal scrollbar hint */}
-            <div className="mt-2 h-1.5 bg-gray-100 rounded-full overflow-hidden">
-              <div className="h-1.5 w-1/3 bg-primary-400 rounded-full" />
-            </div>
           </div>
         </div>
         <div className="px-6 py-3" />
