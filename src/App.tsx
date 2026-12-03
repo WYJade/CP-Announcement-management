@@ -157,19 +157,37 @@ function App() {
       {/* Fallback: also serve portal routes without /portal prefix (for direct navigation from NavSidebar) */}
       <Route path="/" element={<Layout />}>
         <Route path="outbound/order-entry" element={<OrderEntry />} />
-        {/* Yard Management — 允许不带 /portal 前缀直接访问 */}
+        <Route path="outbound/inquiry" element={<OutboundInquiry />} />
+        <Route path="outbound/freight-quote" element={<FreightQuote />} />
+        {/* Yard Management */}
         <Route path="yard/entry-list" element={<EntryList />} />
         <Route path="yard/entry-detail/:id" element={<EntryDetail />} />
-        {/* Shipping — Domestic Tracking / International Tracking / Freight Quote */}
+        {/* Shipping */}
         <Route path="shipping/shipments-list" element={<ShipmentsList />} />
         <Route path="international-new/tracking" element={<ShipmentTracking />} />
-        <Route path="outbound/freight-quote" element={<FreightQuote />} />
         {/* Sales Order */}
         <Route path="sales/wholesale" element={<WholesaleOrders />} />
         <Route path="sales/retail" element={<RetailOrders />} />
         <Route path="sales/sales-order" element={<SalesOrderPage />} />
-        {/* Inbound Inquiry */}
+        {/* Inbound */}
         <Route path="inbound/inquiry" element={<InboundInquiry />} />
+        <Route path="inbound/receipt/:id" element={<ReceiptDetail />} />
+        <Route path="inbound/appointment-list" element={<AppointmentList />} />
+        {/* Inventory */}
+        <Route path="inventory/activity" element={<InventoryActivity />} />
+        {/* Finance */}
+        <Route path="finance/invoices" element={<InvoiceList />} />
+        <Route path="finance/claims" element={<ClaimList />} />
+        {/* Support */}
+        <Route path="support/requests" element={<RequestsView />} />
+        {/* Insights */}
+        <Route path="insights/kpi"          element={<InsightsSubPage pageKey="kpi" />} />
+        <Route path="insights/otif"         element={<InsightsSubPage pageKey="otif" />} />
+        <Route path="insights/otif-summary" element={<InsightsSubPage pageKey="otif-summary" />} />
+        <Route path="insights/lead-time"    element={<InsightsSubPage pageKey="lead-time" />} />
+        <Route path="insights/penalties"    element={<InsightsSubPage pageKey="penalties" />} />
+        <Route path="insights/routing"      element={<InsightsSubPage pageKey="routing" />} />
+        <Route path="insights/root-cause"   element={<InsightsSubPage pageKey="root-cause" />} />
       </Route>
     </Routes>
   )
