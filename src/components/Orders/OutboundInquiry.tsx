@@ -436,7 +436,7 @@ const ITEM_LEVEL_MOCK = [
 ]
 
 function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClose: () => void }) {
-  const [activeTab, setActiveTab] = useState<'item' | 'charge'>('item')
+  const [activeTab, setActiveTab] = useState<'item_lines' | 'charge_line_item'>('item_lines')
 
   const cols1 = ['Item ID', 'Short Description', 'Description', 'Lot #', 'Expiration Date', 'Grade', 'Supplier', 'Title', 'Order Qty', 'Committed QTY', 'Shipped Qty', 'UOM', 'Shipped Weight', 'Order Total CFT', 'Order Weight']
   const cols2 = ['Shipped Weight', 'Pallet QTY', 'Tracking No', 'Return Label', 'Buyer Item ID', 'Unit Price', 'UnitPriceCurrency', 'Units Per Pallet', 'LAN/UPC', 'Order ItemLine Dynamic Property']
@@ -444,20 +444,15 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
 
   const item = ITEM_LEVEL_MOCK[0]
 
-  // Charge line mock data
-  const FULFILLMENT_COSTS = [
-    { chargeCode:'PICK',      description:'Pick & Pack Fee',         qty:1,   unitCost:'$45.00',  total:'$45.00',  currency:'USD', status:'Invoiced'   },
-    { chargeCode:'STORAGE',   description:'Monthly Storage Fee',     qty:3,   unitCost:'$12.50',  total:'$37.50',  currency:'USD', status:'Pending'    },
-    { chargeCode:'LABEL',     description:'Labeling & Special Prep', qty:24,  unitCost:'$0.75',   total:'$18.00',  currency:'USD', status:'Invoiced'   },
-    { chargeCode:'HANDLING',  description:'Inbound Handling',        qty:1,   unitCost:'$22.00',  total:'$22.00',  currency:'USD', status:'Pending'    },
-    { chargeCode:'KIT',       description:'Kitting Fee',             qty:12,  unitCost:'$1.50',   total:'$18.00',  currency:'USD', status:'Draft'      },
-  ]
-  const TRANSPORTATION_COSTS = [
-    { chargeCode:'BASE_FREIGHT', description:'Base Freight Charge',  qty:1,   unitCost:'$87.00',  total:'$87.00',  currency:'USD', status:'Invoiced'   },
-    { chargeCode:'FUEL',         description:'Fuel Surcharge',       qty:1,   unitCost:'$14.35',  total:'$14.35',  currency:'USD', status:'Invoiced'   },
-    { chargeCode:'LIFTGATE',     description:'Liftgate Delivery',    qty:1,   unitCost:'$55.00',  total:'$55.00',  currency:'USD', status:'Pending'    },
-    { chargeCode:'REDELIVERY',   description:'Redelivery Attempt',   qty:0,   unitCost:'$75.00',  total:'$0.00',   currency:'USD', status:'N/A'        },
-    { chargeCode:'ACCESSORIAL',  description:'Residential Delivery', qty:1,   unitCost:'$22.50',  total:'$22.50',  currency:'USD', status:'Draft'      },
+  // Charge Line Item mock data
+  const CHARGE_LINE_ITEMS = [
+    { invoiceNo:'–', invoiceType:'Storage',      invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly',                        uom:'Large Bin', priceOrMarkup:'$4.000',  qty:2,    amount:'$8.00'      },
+    { invoiceNo:'–', invoiceType:'Storage',      invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;REGULAR PALLET',         uom:'Pallet',    priceOrMarkup:'$9.000',  qty:2477, amount:'$22,293.00' },
+    { invoiceNo:'–', invoiceType:'Storage',      invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;OVERSIZED PALLET',        uom:'Pallet',    priceOrMarkup:'$11.700', qty:9,    amount:'$105.30'    },
+    { invoiceNo:'–', invoiceType:'Storage',      invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;REGULAR PALLET',         uom:'Rack',      priceOrMarkup:'$9.000',  qty:359,  amount:'$3,231.00'  },
+    { invoiceNo:'–', invoiceType:'Fulfillment',  invoiceStatus:'Invoiced', itemName:'Pick & Pack',       description:'Standard Pick & Pack Fee Per Unit',                      uom:'EA',        priceOrMarkup:'$0.450',  qty:1,    amount:'$0.45'      },
+    { invoiceNo:'–', invoiceType:'Transport',    invoiceStatus:'Invoiced', itemName:'Base Freight',      description:'Base LTL Freight Charge',                                uom:'Shipment',  priceOrMarkup:'$87.000', qty:1,    amount:'$87.00'     },
+    { invoiceNo:'–', invoiceType:'Transport',    invoiceStatus:'Pending',  itemName:'Fuel Surcharge',    description:'Standard Fuel Surcharge',                                uom:'Shipment',  priceOrMarkup:'$14.350', qty:1,    amount:'$14.35'     },
   ]
 
   const statusCls: Record<string, string> = {
@@ -466,9 +461,6 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
     Draft:    'bg-gray-100 text-gray-500',
     'N/A':    'bg-gray-50 text-gray-400',
   }
-
-  const fulfillTotal = FULFILLMENT_COSTS.filter(r => r.status !== 'N/A').reduce((s, r) => s + parseFloat(r.total.replace('$','')), 0)
-  const transTotal   = TRANSPORTATION_COSTS.filter(r => r.status !== 'N/A').reduce((s, r) => s + parseFloat(r.total.replace('$','')), 0)
 
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center px-4" onClick={onClose}>
@@ -491,9 +483,9 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
         {/* Tab bar */}
         <div className="flex border-b border-gray-200 px-5 bg-white">
           {([
-            { key: 'item',   label: 'Item Level Details' },
-            { key: 'charge', label: 'Charge Line' },
-          ] as { key: 'item' | 'charge'; label: string }[]).map(t => (
+            { key: 'item_lines',       label: 'Item Lines' },
+            { key: 'charge_line_item', label: 'Charge Line Item' },
+          ] as { key: 'item_lines' | 'charge_line_item'; label: string }[]).map(t => (
             <button key={t.key} onClick={() => setActiveTab(t.key)}
               className={`flex items-center gap-2 px-4 py-3 text-xs font-medium border-b-2 transition-colors -mb-px ${
                 activeTab === t.key
@@ -504,7 +496,7 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
             </button>
           ))}
           {/* Print buttons — only on item tab */}
-          {activeTab === 'item' && (
+          {activeTab === 'item_lines' && (
             <div className="ml-auto flex items-center gap-2 pb-1.5 self-end">
               <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-white bg-primary-600 rounded-lg hover:bg-primary-700 transition-colors font-medium">
                 <Printer size={12} /> Print Packing Slip
@@ -519,8 +511,8 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
         {/* Content */}
         <div className="flex-1 overflow-auto">
 
-          {/* ── Item Level Details tab ── */}
-          {activeTab === 'item' && (
+          {/* ── Item Lines tab ── */}
+          {activeTab === 'item_lines' && (
             <div className="px-5 py-4 overflow-x-auto">
               <table className="text-xs border-collapse min-w-max">
                 <thead>
@@ -566,96 +558,41 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
             </div>
           )}
 
-          {/* ── Charge Line tab ── */}
-          {activeTab === 'charge' && (
-            <div className="px-5 py-4 space-y-5">
-
-              {/* Fulfillment Cost */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-xs font-bold text-gray-800 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-violet-500 inline-block" />
-                    Fulfillment Cost
-                  </h4>
-                  <span className="text-xs font-semibold text-gray-700">
-                    Total: <span className="text-primary-600">${fulfillTotal.toFixed(2)}</span>
-                  </span>
-                </div>
-                <div className="border border-gray-200 rounded-xl overflow-hidden">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="bg-gray-50 border-b border-gray-200">
-                        {['Charge Code','Description','Qty','Unit Cost','Total','Currency','Status'].map(h => (
-                          <th key={h} className="text-left py-2.5 px-3 font-semibold text-gray-500 uppercase tracking-wider text-[10px] whitespace-nowrap">{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-50">
-                      {FULFILLMENT_COSTS.map((r, i) => (
-                        <tr key={i} className="hover:bg-gray-50/60">
-                          <td className="py-2.5 px-3 font-mono font-medium text-gray-700">{r.chargeCode}</td>
-                          <td className="py-2.5 px-3 text-gray-700">{r.description}</td>
-                          <td className="py-2.5 px-3 text-gray-600">{r.qty}</td>
-                          <td className="py-2.5 px-3 text-gray-600">{r.unitCost}</td>
-                          <td className="py-2.5 px-3 font-semibold text-gray-800">{r.total}</td>
-                          <td className="py-2.5 px-3 text-gray-500">{r.currency}</td>
-                          <td className="py-2.5 px-3">
-                            <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${statusCls[r.status] ?? 'bg-gray-100 text-gray-500'}`}>
-                              {r.status}
-                            </span>
-                          </td>
-                        </tr>
+          {/* ── Charge Line Item tab ── */}
+          {activeTab === 'charge_line_item' && (
+            <div className="px-5 py-4">
+              <div className="border border-gray-200 rounded-xl overflow-hidden">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-gray-50 border-b border-gray-200">
+                      {['Invoice Number','Invoice Type','Invoice Status','Item Name','Description','UOM','Price Or Markup','Qty','Amount'].map(h => (
+                        <th key={h} className="text-left py-2.5 px-3 font-semibold text-gray-500 uppercase tracking-wider text-[10px] whitespace-nowrap">{h}</th>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Transportation Cost */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-xs font-bold text-gray-800 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-blue-500 inline-block" />
-                    Transportation Cost
-                  </h4>
-                  <span className="text-xs font-semibold text-gray-700">
-                    Total: <span className="text-primary-600">${transTotal.toFixed(2)}</span>
-                  </span>
-                </div>
-                <div className="border border-gray-200 rounded-xl overflow-hidden">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="bg-gray-50 border-b border-gray-200">
-                        {['Charge Code','Description','Qty','Unit Cost','Total','Currency','Status'].map(h => (
-                          <th key={h} className="text-left py-2.5 px-3 font-semibold text-gray-500 uppercase tracking-wider text-[10px] whitespace-nowrap">{h}</th>
-                        ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    {CHARGE_LINE_ITEMS.map((r, i) => (
+                      <tr key={i} className="hover:bg-gray-50/60">
+                        <td className="py-2.5 px-3 text-gray-400">—</td>
+                        <td className="py-2.5 px-3 text-gray-600">{r.invoiceType}</td>
+                        <td className="py-2.5 px-3">
+                          <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${statusCls[r.invoiceStatus] ?? 'bg-gray-100 text-gray-500'}`}>
+                            {r.invoiceStatus}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 font-medium text-gray-800">{r.itemName}</td>
+                        <td className="py-2.5 px-3 text-gray-600 max-w-[220px] truncate" title={r.description}>{r.description}</td>
+                        <td className="py-2.5 px-3 text-gray-600">{r.uom}</td>
+                        <td className="py-2.5 px-3 text-gray-700 font-medium">{r.priceOrMarkup}</td>
+                        <td className="py-2.5 px-3 text-gray-700">{r.qty}</td>
+                        <td className="py-2.5 px-3 font-semibold text-gray-800">{r.amount}</td>
                       </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-50">
-                      {TRANSPORTATION_COSTS.map((r, i) => (
-                        <tr key={i} className="hover:bg-gray-50/60">
-                          <td className="py-2.5 px-3 font-mono font-medium text-gray-700">{r.chargeCode}</td>
-                          <td className="py-2.5 px-3 text-gray-700">{r.description}</td>
-                          <td className="py-2.5 px-3 text-gray-600">{r.qty}</td>
-                          <td className="py-2.5 px-3 text-gray-600">{r.unitCost}</td>
-                          <td className="py-2.5 px-3 font-semibold text-gray-800">{r.total}</td>
-                          <td className="py-2.5 px-3 text-gray-500">{r.currency}</td>
-                          <td className="py-2.5 px-3">
-                            <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${statusCls[r.status] ?? 'bg-gray-100 text-gray-500'}`}>
-                              {r.status}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="px-4 py-2 border-t border-gray-100 text-[10px] text-gray-400">
+                  {CHARGE_LINE_ITEMS.length} items per page
                 </div>
-              </div>
-
-              {/* Summary row */}
-              <div className="bg-gray-50 rounded-xl px-4 py-3 flex items-center justify-between text-xs">
-                <span className="text-gray-500">Total Charges for Order <span className="font-semibold text-gray-700">{order.orderNo}</span></span>
-                <span className="text-sm font-bold text-primary-600">${(fulfillTotal + transTotal).toFixed(2)} USD</span>
               </div>
             </div>
           )}

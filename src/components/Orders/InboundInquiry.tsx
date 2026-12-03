@@ -167,22 +167,162 @@ function StatusBadge({ status }: { status: InboundRecord['status'] }) {
   )
 }
 
+// ─── Charge Line Item data for Inbound ───────────────────────────────────────
+const INBOUND_CHARGE_LINE_ITEMS = [
+  { invoiceNo:'–', invoiceType:'Storage',   invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly',                uom:'Large Bin', priceOrMarkup:'$4.000',  qty:2,    amount:'$8.00'      },
+  { invoiceNo:'–', invoiceType:'Storage',   invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;REGULAR PALLET', uom:'Pallet',    priceOrMarkup:'$9.000',  qty:2477, amount:'$22,293.00' },
+  { invoiceNo:'–', invoiceType:'Storage',   invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;OVERSIZED PALLET',uom:'Pallet',    priceOrMarkup:'$11.700', qty:9,    amount:'$105.30'    },
+  { invoiceNo:'–', invoiceType:'Storage',   invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;REGULAR PALLET', uom:'Rack',      priceOrMarkup:'$9.000',  qty:359,  amount:'$3,231.00'  },
+]
+
 // ─── Item Level Modal ─────────────────────────────────────────────────────────
 function ItemLevelModal({ record, onClose }: { record: InboundRecord; onClose: () => void }) {
+  const [activeTab, setActiveTab] = useState<'item_lines' | 'charge_line_item'>('item_lines')
+
+  const inboundCols1 = ['Item ID','Short Desc','Description','Supplier','Lot #','Expiration Date','Grade','Expected Qty','Expected BaseQty','Expected UOM','Received Qty','Received BaseQty','Received UOM']
+  const inboundCols2 = ['Expected Total CFT','Received Total CFT','Expected Weight','Received Weight','Expected Pallets','Received Pallets','Purchase Price','Purchase Price Currency','Units Per Pallet','EAN/UPC','Received Damaged','UOM (received damaged)','Received Pallet Damaged','Last Free Date','BillingGrade']
+
+  const statusCls: Record<string, string> = {
+    Invoiced: 'bg-emerald-100 text-emerald-700',
+    Pending:  'bg-amber-100 text-amber-700',
+    Draft:    'bg-gray-100 text-gray-500',
+  }
+
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center px-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[80vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <div>
-            <p className="text-xs text-gray-400 font-medium">Item Level Details</p>
-            <h3 className="text-base font-bold text-gray-900">Receipt: {record.receiptNo}</h3>
-            <p className="text-xs text-primary-600 mt-0.5">Receipt {record.receiptNo} | Title: {record.title} ({record.customer})</p>
+            <h3 className="text-base font-bold text-gray-900">Item Level Details - Receipt: {record.receiptNo}</h3>
           </div>
-          <div className="flex items-center gap-2">
-            <button className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 text-xs text-gray-600 rounded-lg hover:bg-gray-50">
-              <FileText size={13} /> Print PDF
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400"><X size={16} /></button>
+        </div>
+
+        {/* Sub header */}
+        <div className="px-6 py-3 bg-gray-50 border-b border-gray-100">
+          <p className="text-xs font-semibold text-primary-700">Item Level Details</p>
+          <p className="text-[11px] text-primary-500 mt-0.5">
+            Receipt {record.receiptNo} | Title: {record.title} ({record.customer})
+          </p>
+        </div>
+
+        {/* Tab bar + Print PDF */}
+        <div className="flex items-end border-b border-gray-200 px-6 bg-white">
+          {([
+            { key: 'item_lines',       label: 'Item Lines' },
+            { key: 'charge_line_item', label: 'Charge Line Item' },
+          ] as { key: 'item_lines' | 'charge_line_item'; label: string }[]).map(t => (
+            <button key={t.key} onClick={() => setActiveTab(t.key)}
+              className={`flex items-center gap-1.5 px-4 py-3 text-xs font-medium border-b-2 transition-colors -mb-px ${
+                activeTab === t.key ? 'border-primary-600 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}>
+              {t.label}
             </button>
-            <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400"><X size={16} /></button>
+          ))}
+          <div className="ml-auto pb-2">
+            <button className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white text-xs font-medium rounded-lg hover:bg-primary-700">
+              <FileText size={12} /> Print PDF
+            </button>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-auto">
+
+          {/* Item Lines tab */}
+          {activeTab === 'item_lines' && (
+            <div className="px-6 py-4 overflow-x-auto">
+              <table className="text-xs border-collapse min-w-max">
+                <thead>
+                  <tr className="bg-gray-50 border-b border-gray-200">
+                    {[...inboundCols1, ...inboundCols2].map(h => (
+                      <th key={h} className="text-left py-2.5 px-3 font-semibold text-gray-500 whitespace-nowrap border-r border-gray-100 last:border-0 text-[10px] uppercase">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {record.items.map((item, i) => (
+                    <tr key={i} className="border-b border-gray-100 hover:bg-gray-50">
+                      {/* cols1 */}
+                      <td className="py-2.5 px-3 font-medium text-gray-800 whitespace-nowrap border-r border-gray-100">{item.itemId}</td>
+                      <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap border-r border-gray-100">{item.shortDesc}</td>
+                      <td className="py-2.5 px-3 text-gray-700 whitespace-nowrap border-r border-gray-100 max-w-[180px] truncate">{item.description}</td>
+                      <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap border-r border-gray-100">{item.supplier}</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">—</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">—</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">{item.grade}</td>
+                      <td className="py-2.5 px-3 text-gray-800 font-medium whitespace-nowrap border-r border-gray-100">{item.expectedQty}</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">{item.expectedQty}</td>
+                      <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap border-r border-gray-100">{item.uom}</td>
+                      <td className={`py-2.5 px-3 font-semibold whitespace-nowrap border-r border-gray-100 ${item.receivedQty < item.expectedQty ? 'text-orange-600' : 'text-emerald-600'}`}>{item.receivedQty}</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">{item.receivedQty}</td>
+                      <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap border-r border-gray-100">{item.uom}</td>
+                      {/* cols2 */}
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">—</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">—</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">—</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">—</td>
+                      <td className="py-2.5 px-3 text-gray-700 whitespace-nowrap border-r border-gray-100">0</td>
+                      <td className="py-2.5 px-3 text-gray-700 whitespace-nowrap border-r border-gray-100">30</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">—</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">—</td>
+                      <td className="py-2.5 px-3 font-mono text-gray-700 whitespace-nowrap border-r border-gray-100">B40042055672</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">0</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">—</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">0</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap border-r border-gray-100">—</td>
+                      <td className="py-2.5 px-3 text-gray-500 whitespace-nowrap">—</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Charge Line Item tab */}
+          {activeTab === 'charge_line_item' && (
+            <div className="px-6 py-4">
+              <div className="border border-gray-200 rounded-xl overflow-hidden">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-gray-50 border-b border-gray-200">
+                      {['Invoice Number','Invoice Type','Invoice Status','Item Name','Description','UOM','Price Or Markup','Qty','Amount'].map(h => (
+                        <th key={h} className="text-left py-2.5 px-3 font-semibold text-gray-500 uppercase tracking-wider text-[10px] whitespace-nowrap">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    {INBOUND_CHARGE_LINE_ITEMS.map((r, i) => (
+                      <tr key={i} className="hover:bg-gray-50/60">
+                        <td className="py-2.5 px-3 text-gray-400">—</td>
+                        <td className="py-2.5 px-3 text-gray-600">{r.invoiceType}</td>
+                        <td className="py-2.5 px-3">
+                          <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${statusCls[r.invoiceStatus] ?? 'bg-gray-100 text-gray-500'}`}>
+                            {r.invoiceStatus}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 font-medium text-gray-800">{r.itemName}</td>
+                        <td className="py-2.5 px-3 text-gray-600 max-w-[220px] truncate" title={r.description}>{r.description}</td>
+                        <td className="py-2.5 px-3 text-gray-600">{r.uom}</td>
+                        <td className="py-2.5 px-3 text-gray-700 font-medium">{r.priceOrMarkup}</td>
+                        <td className="py-2.5 px-3 text-gray-700">{r.qty.toLocaleString()}</td>
+                        <td className="py-2.5 px-3 font-semibold text-gray-800">{r.amount}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="px-4 py-2 border-t border-gray-100 text-[10px] text-gray-400">
+                  {INBOUND_CHARGE_LINE_ITEMS.length} items per page
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
           </div>
         </div>
         <div className="p-6">
@@ -200,43 +340,6 @@ function ItemLevelModal({ record, onClose }: { record: InboundRecord; onClose: (
                   <tr key={i} className="hover:bg-gray-50">
                     <td className="py-2.5 px-3 font-medium text-gray-800">{item.itemId}</td>
                     <td className="py-2.5 px-3 text-gray-600">{item.shortDesc}</td>
-                    <td className="py-2.5 px-3 text-gray-700">{item.description}</td>
-                    <td className="py-2.5 px-3 text-gray-600">{item.supplier}</td>
-                    <td className="py-2.5 px-3 text-gray-800 font-medium">{item.expectedQty}</td>
-                    <td className="py-2.5 px-3 text-gray-500">—</td>
-                    <td className={`py-2.5 px-3 font-semibold ${item.receivedQty < item.expectedQty ? 'text-orange-600' : 'text-emerald-600'}`}>{item.receivedQty}</td>
-                    <td className="py-2.5 px-3 text-gray-500">—</td>
-                    <td className="py-2.5 px-3 text-gray-600">{item.uom}</td>
-                    <td className="py-2.5 px-3 text-gray-600">{item.grade}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {/* Carrier info */}
-          <div className="mt-4 pt-4 border-t border-gray-100 grid grid-cols-4 gap-3 text-xs">
-            {[
-              { label: 'Carrier', value: record.carrier || '—' },
-              { label: 'Container No', value: record.containerNo || '—' },
-              { label: 'SCAC Code', value: record.scacCode || '—' },
-              { label: 'Equipment Type', value: record.equipmentType },
-              { label: 'In Yard Time', value: record.inYardTime || '—' },
-              { label: 'Received Time', value: record.receivedTime || '—' },
-              { label: 'Received Date', value: record.receivedDate || '—' },
-              { label: 'Source', value: record.source },
-            ].map((f, i) => (
-              <div key={i}>
-                <p className="text-gray-400 mb-0.5">{f.label}</p>
-                <p className="font-medium text-gray-700">{f.value}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function InboundInquiry() {
   const [activeTab, setActiveTab] = useState('All')
@@ -431,10 +534,10 @@ export default function InboundInquiry() {
                     <td className="py-3 px-3">
                       <input type="checkbox" className="rounded border-gray-300 text-primary-600 focus:ring-primary-400" />
                     </td>
-                    {/* Expand toggle */}
+                    {/* Expand toggle — 点击弹出 Item Level Details Modal */}
                     <td className="py-3 px-2">
-                      <button onClick={() => setExpandedRow(expandedRow === row.id ? null : row.id)}
-                        className="text-gray-400 hover:text-gray-600">
+                      <button onClick={() => setDetailRecord(row)}
+                        className="text-gray-400 hover:text-primary-600 transition-colors">
                         {expandedRow === row.id
                           ? <ChevronDown size={14} />
                           : <ChevronRight size={14} />}
