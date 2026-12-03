@@ -35,15 +35,15 @@ const INBOUND_COLS: { key: keyof InboundRecord | '_receipt' | '_status' | '_rush
   { key: '_status',                label: 'Status' },
   { key: '_rush',                  label: 'Rush' },
   { key: 'title',                  label: 'Title' },
-  { key: 'poNo',                   label: 'Po #' },
+  { key: 'poNo',                   label: 'PO #' },
   { key: 'fulfillmentCost',        label: 'Fulfillment Cost' },
   { key: 'destinationCode',        label: 'Destination Code' },
   { key: 'refNo',                  label: 'Ref.#' },
   { key: 'carrier',                label: 'Carrier' },
   { key: 'containerNo',            label: 'Container No' },
-  { key: 'bol',                    label: 'Bol' },
+  { key: 'bol',                    label: 'BOL' },
   { key: 'trackingNo',             label: 'Tracking No' },
-  { key: 'scacCode',               label: 'Scac Code' },
+  { key: 'scacCode',               label: 'SCAC Code' },
   { key: 'appointmentTime',        label: 'Appointment Time' },
   { key: 'inYardTime',             label: 'In Yard Time' },
   { key: 'receivedStartTime',      label: 'Received Start Time' },
@@ -54,7 +54,7 @@ const INBOUND_COLS: { key: keyof InboundRecord | '_receipt' | '_status' | '_rush
   { key: 'receivedTime',           label: 'Received Time' },
   { key: 'receivedDate',           label: 'Received Date' },
   { key: 'shippingInstruction',    label: 'Shipping Instruction' },
-  { key: 'invoiceNo',              label: 'Invoiceno' },
+  { key: 'invoiceNo',              label: 'InvoiceNo' },
   { key: 'receiptDynamicProperty', label: 'Receipt Dynamic Property' },
   { key: 'source',                 label: 'Source' },
   { key: 'offloadType',            label: 'Offload Type' },
@@ -193,9 +193,9 @@ function ItemLevelModal({ record, onClose }: { record: InboundRecord; onClose: (
   // 截图中的 Item Lines 列（首字母大写）
   const itemCols = [
     'Item Id', 'Short Description', 'Description', 'Supplier', 'Lot #', 'Expiration Date', 'Grade',
-    'Expected Qty', 'Expected Baseqty', 'Expected Uom',
-    'Received Qty', 'Received Baseqty', 'Received Uom',
-    'Expected Total Cft', 'Received Total Cft',
+    'Expected Qty', 'Expected BaseQty', 'Expected UOM',
+    'Received Qty', 'Received BaseQty', 'Received UOM',
+    'Expected Total CFT', 'Received Total CFT',
   ]
 
   return (
@@ -282,8 +282,8 @@ function ItemLevelModal({ record, onClose }: { record: InboundRecord; onClose: (
                 <table className="text-xs border-collapse min-w-max w-full">
                   <thead>
                     <tr className="border-b border-gray-200">
-                      {['Invoice #','Invoice Type','Invoice Status','Item Name','Description','Uom','Price Or Markup','Qty','Amount'].map(h => (
-                        <th key={h} className="text-left py-2 px-3 font-semibold text-gray-600 uppercase tracking-wider text-[10px] whitespace-nowrap border-r border-gray-100 last:border-0">{h}</th>
+                      {['Invoice #','Invoice Type','Invoice Status','Item Name','Description','UOM','Price Or Markup','Qty','Amount'].map(h => (
+                        <th key={h} className="text-left py-2 px-3 font-semibold text-gray-600 text-[10px] whitespace-nowrap border-r border-gray-100 last:border-0">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -505,7 +505,7 @@ export default function InboundInquiry() {
                 </th>
                 <th className="py-3 px-2 w-6 sticky left-8 bg-gray-50 z-10" />
                 {INBOUND_COLS.map(col => (
-                  <th key={col.key} className="text-left py-3 px-3 font-semibold text-gray-500 tracking-wider whitespace-nowrap text-[10px] uppercase">
+                  <th key={col.key} className="text-left py-3 px-3 font-semibold text-gray-500 tracking-wider whitespace-nowrap text-[10px]">
                     {col.label}
                   </th>
                 ))}

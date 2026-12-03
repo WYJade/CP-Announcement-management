@@ -17,16 +17,16 @@ const OUTBOUND_COLS: { key: string; label: string }[] = [
   { key: '_rush',               label: 'Rush' },
   { key: 'orderType',           label: 'Order Type' },
   { key: 'loadNo',              label: 'Load #' },
-  { key: 'poNo',                label: 'Po #' },
-  { key: 'soNo',                label: 'So #' },
+  { key: 'poNo',                label: 'PO #' },
+  { key: 'soNo',                label: 'SO #' },
   { key: 'fulfillmentCost',     label: 'Fulfillment Cost' },
   { key: 'orderNote',           label: 'Order Note' },
-  { key: 'customerBol',         label: 'Customer Bol' },
-  { key: 'orderBol',            label: 'Order Bol' },
-  { key: 'bolNote',             label: 'Bol Note' },
+  { key: 'customerBol',         label: 'Customer BOL' },
+  { key: 'orderBol',            label: 'Order BOL' },
+  { key: 'bolNote',             label: 'BOL Note' },
   { key: 'routingStatus',       label: 'Routing Status' },
-  { key: 'orderCft',            label: 'Order Cft' },
-  { key: 'shippedCft',          label: 'Shipped Cft' },
+  { key: 'orderCft',            label: 'Order CFT' },
+  { key: 'shippedCft',          label: 'Shipped CFT' },
   { key: 'orderWeight',         label: 'Order Weight' },
   { key: 'shippedWeight',       label: 'Shipped Weight' },
   { key: 'shippingAccountNo',   label: 'Shipping Account No' },
@@ -44,7 +44,7 @@ const OUTBOUND_COLS: { key: string; label: string }[] = [
   { key: 'packedTime',          label: 'Packed Time' },
   { key: 'shippedTime',         label: 'Shipped Time' },
   { key: 'carrier',             label: 'Carrier' },
-  { key: 'scacCode',            label: 'Scac Code' },
+  { key: 'scacCode',            label: 'SCAC Code' },
   { key: 'deliveryService',     label: 'Delivery Service' },
   { key: 'proNo',               label: 'Pro #' },
   { key: 'freightTerm',         label: 'Freight Term' },
@@ -55,7 +55,7 @@ const OUTBOUND_COLS: { key: string; label: string }[] = [
   { key: 'soldToAddress',       label: 'Sold To Address' },
   { key: 'freightBillToName',   label: 'Freight Bill To Name' },
   { key: 'labelNotes',          label: 'Label Notes' },
-  { key: 'invoiceNo',           label: 'Invoiceno' },
+  { key: 'invoiceNo',           label: 'InvoiceNo' },
   { key: 'orderCreatedBy',      label: 'Order Created By' },
   { key: 'orderDynamicProperty',label: 'Order Dynamic Property' },
   { key: 'shippedDate',         label: 'Shippeddate' },
@@ -400,8 +400,8 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
   const [activeTab, setActiveTab] = useState<'item_lines' | 'charge_line_item'>('item_lines')
 
   const item = order.items[0] ?? ITEM_LEVEL_MOCK
-  const cols1 = ['Item Id','Short Description','Description','Lot #','Expiration Date','Grade','Supplier','Title','Order Qty','Committed Qty','Shipped Qty','Uom','Shipped Weight','Order Total Cft','Order Weight']
-  const cols2 = ['Shipped Weight','Pallet Qty','Tracking No','Return Label','Buyer Item Id','Unit Price','Unit Price Currency','Units Per Pallet','Lan/Upc','Order Itemline Dynamic Property']
+  const cols1 = ['Item Id','Short Description','Description','Lot #','Expiration Date','Grade','Supplier','Title','Order Qty','Committed Qty','Shipped Qty','UOM','Shipped Weight','Order Total CFT','Order Weight']
+  const cols2 = ['Shipped Weight','Pallet Qty','Tracking No','Return Label','Buyer Item Id','Unit Price','Unit Price Currency','Units Per Pallet','LAN/UPC','Order Itemline Dynamic Property']
   const cols3 = ['Ship To State','Ship To Country','Billing Grade']
 
   return (
@@ -500,8 +500,8 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="bg-gray-50 border-b border-gray-200">
-                      {['Invoice #','Invoice Type','Invoice Status','Item Name','Description','Uom','Price Or Markup','Qty','Amount'].map(h => (
-                        <th key={h} className="text-left py-2.5 px-3 font-semibold text-gray-500 uppercase tracking-wider text-[10px] whitespace-nowrap">{h}</th>
+                      {['Invoice #','Invoice Type','Invoice Status','Item Name','Description','UOM','Price Or Markup','Qty','Amount'].map(h => (
+                        <th key={h} className="text-left py-2.5 px-3 font-semibold text-gray-500 text-[10px] whitespace-nowrap">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -661,7 +661,7 @@ export default function OutboundInquiry() {
                 </th>
                 <th className="py-2.5 px-2 w-6 sticky left-8 bg-gray-50 z-10" />
                 {OUTBOUND_COLS.map(col => (
-                  <th key={col.key} className="text-left py-2.5 px-3 font-semibold text-gray-500 tracking-wider whitespace-nowrap text-[10px] uppercase">
+                  <th key={col.key} className="text-left py-2.5 px-3 font-semibold text-gray-500 tracking-wider whitespace-nowrap text-[10px]">
                     {col.label}
                   </th>
                 ))}
