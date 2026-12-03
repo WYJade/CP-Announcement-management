@@ -22,6 +22,10 @@ interface OutboundOrder {
   shipToCity: string; shipToState: string; shipToZipCode: string; shipToCountry: string
   inYardTime: string; loadTime: string; shipMethod: string; rowEquipmentNo: string
   attachments: Attachment[]
+  fulfillmentCost: string
+  transportationCost: string
+  gateCheckIn: string
+  gateCheckOut: string
 }
 
 // ─── Sample data ──────────────────────────────────────────────────────────────
@@ -51,37 +55,41 @@ const SAMPLE_ATTACHMENTS: Record<string, Attachment[]> = {
 
 const ORDERS: OutboundOrder[] = [
   { id:'1', facility:'Long Beach DC', customer:'loyal', orderNo:'OB-20260701', status:'Shipped',
-    rush:false, orderType:'LTL', loadNo:'LOAD-8801', poNo:'PO-55123', orderNote:'', shippingAccountNo:'UPS-88001',
+    rush:false, orderType:'LTL', loadNo:'LOAD-8801', poNo:'PO-55123', soNo:'SOI-001', orderNote:'', shippingAccountNo:'UPS-88001',
     source:'EDI', shipNotBefore:'07/30/25', bolNote:'',
     orderCreatedBy:'loyal', orderDynamicProperty:'{ "priority": "standard" }',
     shipoutDate:'07/30/25', createdDate:'07/30/25', createTime:'2025-07-20 09:02:33',
     updateTime:'2025-07-20 09:02:33', shipToCity:'Riverside', shipToState:'CA',
     shipToZipCode:'92500', shipToCountry:'US', inYardTime:'–', loadTime:'–',
-    shipMethod:'LTL', rowEquipmentNo:'–', attachments:SAMPLE_ATTACHMENTS['OB-20260701'] },
+    shipMethod:'LTL', rowEquipmentNo:'–', attachments:SAMPLE_ATTACHMENTS['OB-20260701'],
+    fulfillmentCost:'$124.50', transportationCost:'$87.00', gateCheckIn:'2025-07-20 07:30', gateCheckOut:'2025-07-20 09:45' },
   { id:'2', facility:'Savannah DC', customer:'ADOORN LLC', orderNo:'OB-20260702', status:'In Progress',
-    rush:true, orderType:'LTL', loadNo:'LOAD-8802', poNo:'PO-55124', orderNote:'Fragile', shippingAccountNo:'FEDEX-44002',
+    rush:true, orderType:'LTL', loadNo:'LOAD-8802', poNo:'PO-55124', soNo:'SOI-002', orderNote:'Fragile', shippingAccountNo:'FEDEX-44002',
     source:'Manual', shipNotBefore:'08/04/25', bolNote:'',
     orderCreatedBy:'ELI Mr', orderDynamicProperty:'{ "fragile": true }',
     shipoutDate:'–', createdDate:'03/04/25', createTime:'2025-03-24 12:33:19',
     updateTime:'2025-03-24 12:33:19', shipToCity:'Los Angeles', shipToState:'CA',
     shipToZipCode:'90008-2517', shipToCountry:'US', inYardTime:'2025-04-10 17:24:23', loadTime:'–',
-    shipMethod:'LTL', rowEquipmentNo:'165152101', attachments:SAMPLE_ATTACHMENTS['OB-20260702'] },
+    shipMethod:'LTL', rowEquipmentNo:'165152101', attachments:SAMPLE_ATTACHMENTS['OB-20260702'],
+    fulfillmentCost:'$210.00', transportationCost:'$145.75', gateCheckIn:'2025-03-24 11:00', gateCheckOut:'–' },
   { id:'3', facility:'Long Beach DC', customer:'VITA COCO', orderNo:'OB-20260703', status:'Staged',
-    rush:false, orderType:'TL', loadNo:'LOAD-8803', poNo:'PO-55125', orderNote:'', shippingAccountNo:'UPS-88003',
+    rush:false, orderType:'TL', loadNo:'LOAD-8803', poNo:'PO-55125', soNo:'', orderNote:'', shippingAccountNo:'UPS-88003',
     source:'EDI', shipNotBefore:'08/01/25', bolNote:'',
     orderCreatedBy:'FTI Mr', orderDynamicProperty:'{ "temperatureControlled": false }',
     shipoutDate:'–', createdDate:'03/24/25', createTime:'2025-03-24 12:31:20',
     updateTime:'2025-03-24 12:31:19', shipToCity:'Los Angeles', shipToState:'CA',
     shipToZipCode:'90008-7501', shipToCountry:'US', inYardTime:'–', loadTime:'–',
-    shipMethod:'LTL', rowEquipmentNo:'–', attachments:SAMPLE_ATTACHMENTS['OB-20260703'] },
+    shipMethod:'LTL', rowEquipmentNo:'–', attachments:SAMPLE_ATTACHMENTS['OB-20260703'],
+    fulfillmentCost:'$98.00', transportationCost:'$320.00', gateCheckIn:'2025-03-24 08:00', gateCheckOut:'–' },
   { id:'4', facility:'Savannah DC', customer:'THE ONLY BEAN LLC', orderNo:'OB-20260704', status:'Shipped',
-    rush:false, orderType:'LTL', loadNo:'LOAD-8804', poNo:'PO-55126', orderNote:'', shippingAccountNo:'UPS-88004',
+    rush:false, orderType:'LTL', loadNo:'LOAD-8804', poNo:'PO-55126', soNo:'SOI-004', orderNote:'', shippingAccountNo:'UPS-88004',
     source:'API', shipNotBefore:'03/14/25', bolNote:'Retail ready',
     orderCreatedBy:'wise', orderDynamicProperty:'{ "retailReady": true }',
     shipoutDate:'–', createdDate:'03/14/25', createTime:'2025-03-11 07:13:08',
     updateTime:'2025-05-23 15:14:07', shipToCity:'Temecula', shipToState:'CA',
     shipToZipCode:'92592', shipToCountry:'US', inYardTime:'–', loadTime:'–',
-    shipMethod:'LTL', rowEquipmentNo:'–', attachments:SAMPLE_ATTACHMENTS['OB-20260704'] },
+    shipMethod:'LTL', rowEquipmentNo:'–', attachments:SAMPLE_ATTACHMENTS['OB-20260704'],
+    fulfillmentCost:'$155.25', transportationCost:'$92.40', gateCheckIn:'2025-03-11 06:50', gateCheckOut:'2025-03-11 09:20' },
 ]
 
 // ─── Attachment icon ──────────────────────────────────────────────────────────
@@ -415,14 +423,257 @@ function ActionDropdown({
   )
 }
 
+// ─── Item Level Details Modal ─────────────────────────────────────────────────
+const ITEM_LEVEL_MOCK = [
+  {
+    itemId: '5055718', shortDesc: 'TEST', desc: 'TEST', lotNo: '–', expirationDate: '–',
+    grade: '–', supplier: '–', title: 'TCL NORTH AMERICA', orderQty: 1, committedQty: 1,
+    shippedQty: '–', uom: 'EA', shippedWeight: 8, palletQty: '–', trackingNo: '–',
+    returnLabel: '–', buyerItemId: '5055718', unitPrice: '–', unitPriceCurrency: '–',
+    unitsPerPallet: '–', lanUpc: '0311569164784', orderItemLineDynProp: '{"dynTotPropertyValue01":null,"dynTotPropertyValue02":null}',
+    shipToState: 'NJ', shipToCountry: 'US', billingGrade: '–',
+  },
+]
+
+function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClose: () => void }) {
+  const [activeTab, setActiveTab] = useState<'item' | 'charge'>('item')
+
+  const cols1 = ['Item ID', 'Short Description', 'Description', 'Lot #', 'Expiration Date', 'Grade', 'Supplier', 'Title', 'Order Qty', 'Committed QTY', 'Shipped Qty', 'UOM', 'Shipped Weight', 'Order Total CFT', 'Order Weight']
+  const cols2 = ['Shipped Weight', 'Pallet QTY', 'Tracking No', 'Return Label', 'Buyer Item ID', 'Unit Price', 'UnitPriceCurrency', 'Units Per Pallet', 'LAN/UPC', 'Order ItemLine Dynamic Property']
+  const cols3 = ['Ship to State', 'Ship to Country', 'BillingGrade']
+
+  const item = ITEM_LEVEL_MOCK[0]
+
+  // Charge line mock data
+  const FULFILLMENT_COSTS = [
+    { chargeCode:'PICK',      description:'Pick & Pack Fee',         qty:1,   unitCost:'$45.00',  total:'$45.00',  currency:'USD', status:'Invoiced'   },
+    { chargeCode:'STORAGE',   description:'Monthly Storage Fee',     qty:3,   unitCost:'$12.50',  total:'$37.50',  currency:'USD', status:'Pending'    },
+    { chargeCode:'LABEL',     description:'Labeling & Special Prep', qty:24,  unitCost:'$0.75',   total:'$18.00',  currency:'USD', status:'Invoiced'   },
+    { chargeCode:'HANDLING',  description:'Inbound Handling',        qty:1,   unitCost:'$22.00',  total:'$22.00',  currency:'USD', status:'Pending'    },
+    { chargeCode:'KIT',       description:'Kitting Fee',             qty:12,  unitCost:'$1.50',   total:'$18.00',  currency:'USD', status:'Draft'      },
+  ]
+  const TRANSPORTATION_COSTS = [
+    { chargeCode:'BASE_FREIGHT', description:'Base Freight Charge',  qty:1,   unitCost:'$87.00',  total:'$87.00',  currency:'USD', status:'Invoiced'   },
+    { chargeCode:'FUEL',         description:'Fuel Surcharge',       qty:1,   unitCost:'$14.35',  total:'$14.35',  currency:'USD', status:'Invoiced'   },
+    { chargeCode:'LIFTGATE',     description:'Liftgate Delivery',    qty:1,   unitCost:'$55.00',  total:'$55.00',  currency:'USD', status:'Pending'    },
+    { chargeCode:'REDELIVERY',   description:'Redelivery Attempt',   qty:0,   unitCost:'$75.00',  total:'$0.00',   currency:'USD', status:'N/A'        },
+    { chargeCode:'ACCESSORIAL',  description:'Residential Delivery', qty:1,   unitCost:'$22.50',  total:'$22.50',  currency:'USD', status:'Draft'      },
+  ]
+
+  const statusCls: Record<string, string> = {
+    Invoiced: 'bg-emerald-100 text-emerald-700',
+    Pending:  'bg-amber-100 text-amber-700',
+    Draft:    'bg-gray-100 text-gray-500',
+    'N/A':    'bg-gray-50 text-gray-400',
+  }
+
+  const fulfillTotal = FULFILLMENT_COSTS.filter(r => r.status !== 'N/A').reduce((s, r) => s + parseFloat(r.total.replace('$','')), 0)
+  const transTotal   = TRANSPORTATION_COSTS.filter(r => r.status !== 'N/A').reduce((s, r) => s + parseFloat(r.total.replace('$','')), 0)
+
+  return (
+    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center px-4" onClick={onClose}>
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <h3 className="text-sm font-bold text-gray-900">Item Level Details - Order: {order.orderNo}</h3>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400"><X size={15} /></button>
+        </div>
+
+        {/* Sub header */}
+        <div className="px-5 py-3 bg-gray-50 border-b border-gray-100">
+          <p className="text-xs font-semibold text-gray-700">Item Level Details</p>
+          <p className="text-[11px] text-gray-400 mt-0.5">
+            Order: <span className="text-primary-600">{order.orderNo}</span>
+            {' · '}Customer: {order.customer} ({order.facility})
+          </p>
+        </div>
+
+        {/* Tab bar */}
+        <div className="flex border-b border-gray-200 px-5 bg-white">
+          {([
+            { key: 'item',   label: 'Item Level Details' },
+            { key: 'charge', label: 'Charge Line' },
+          ] as { key: 'item' | 'charge'; label: string }[]).map(t => (
+            <button key={t.key} onClick={() => setActiveTab(t.key)}
+              className={`flex items-center gap-2 px-4 py-3 text-xs font-medium border-b-2 transition-colors -mb-px ${
+                activeTab === t.key
+                  ? 'border-primary-600 text-primary-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}>
+              {t.label}
+            </button>
+          ))}
+          {/* Print buttons — only on item tab */}
+          {activeTab === 'item' && (
+            <div className="ml-auto flex items-center gap-2 pb-1.5 self-end">
+              <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-white bg-primary-600 rounded-lg hover:bg-primary-700 transition-colors font-medium">
+                <Printer size={12} /> Print Packing Slip
+              </button>
+              <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-white bg-primary-600 rounded-lg hover:bg-primary-700 transition-colors font-medium">
+                <Printer size={12} /> Print Generic Packing List
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-auto">
+
+          {/* ── Item Level Details tab ── */}
+          {activeTab === 'item' && (
+            <div className="px-5 py-4 overflow-x-auto">
+              <table className="text-xs border-collapse min-w-max">
+                <thead>
+                  <tr className="bg-gray-50 border-b border-gray-200">
+                    {[...cols1, ...cols2, ...cols3].map(h => (
+                      <th key={h} className="text-left py-2.5 px-3 font-semibold text-gray-500 whitespace-nowrap border-r border-gray-100 last:border-0">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-gray-100 hover:bg-gray-50">
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-700 font-medium border-r border-gray-100">{item.itemId}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-600 border-r border-gray-100">{item.shortDesc}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-600 border-r border-gray-100">{item.desc}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">{item.lotNo}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">{item.expirationDate}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">{item.grade}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">{item.supplier}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-700 border-r border-gray-100">{item.title}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-700 border-r border-gray-100">{item.orderQty}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-700 border-r border-gray-100">{item.committedQty}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">{item.shippedQty}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-700 border-r border-gray-100">{item.uom}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-700 border-r border-gray-100">{item.shippedWeight}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">–</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">–</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-700 border-r border-gray-100">{item.shippedWeight}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">{item.palletQty}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">{item.trackingNo}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">{item.returnLabel}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-700 border-r border-gray-100">{item.buyerItemId}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">{item.unitPrice}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">{item.unitPriceCurrency}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 border-r border-gray-100">{item.unitsPerPallet}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-700 border-r border-gray-100">{item.lanUpc}</td>
+                    <td className="py-2.5 px-3 max-w-[160px] truncate text-gray-500 border-r border-gray-100" title={item.orderItemLineDynProp}>{item.orderItemLineDynProp}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-700 border-r border-gray-100">{item.shipToState}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-700 border-r border-gray-100">{item.shipToCountry}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-gray-500">{item.billingGrade}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* ── Charge Line tab ── */}
+          {activeTab === 'charge' && (
+            <div className="px-5 py-4 space-y-5">
+
+              {/* Fulfillment Cost */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-xs font-bold text-gray-800 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-violet-500 inline-block" />
+                    Fulfillment Cost
+                  </h4>
+                  <span className="text-xs font-semibold text-gray-700">
+                    Total: <span className="text-primary-600">${fulfillTotal.toFixed(2)}</span>
+                  </span>
+                </div>
+                <div className="border border-gray-200 rounded-xl overflow-hidden">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="bg-gray-50 border-b border-gray-200">
+                        {['Charge Code','Description','Qty','Unit Cost','Total','Currency','Status'].map(h => (
+                          <th key={h} className="text-left py-2.5 px-3 font-semibold text-gray-500 uppercase tracking-wider text-[10px] whitespace-nowrap">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-50">
+                      {FULFILLMENT_COSTS.map((r, i) => (
+                        <tr key={i} className="hover:bg-gray-50/60">
+                          <td className="py-2.5 px-3 font-mono font-medium text-gray-700">{r.chargeCode}</td>
+                          <td className="py-2.5 px-3 text-gray-700">{r.description}</td>
+                          <td className="py-2.5 px-3 text-gray-600">{r.qty}</td>
+                          <td className="py-2.5 px-3 text-gray-600">{r.unitCost}</td>
+                          <td className="py-2.5 px-3 font-semibold text-gray-800">{r.total}</td>
+                          <td className="py-2.5 px-3 text-gray-500">{r.currency}</td>
+                          <td className="py-2.5 px-3">
+                            <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${statusCls[r.status] ?? 'bg-gray-100 text-gray-500'}`}>
+                              {r.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Transportation Cost */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-xs font-bold text-gray-800 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-blue-500 inline-block" />
+                    Transportation Cost
+                  </h4>
+                  <span className="text-xs font-semibold text-gray-700">
+                    Total: <span className="text-primary-600">${transTotal.toFixed(2)}</span>
+                  </span>
+                </div>
+                <div className="border border-gray-200 rounded-xl overflow-hidden">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="bg-gray-50 border-b border-gray-200">
+                        {['Charge Code','Description','Qty','Unit Cost','Total','Currency','Status'].map(h => (
+                          <th key={h} className="text-left py-2.5 px-3 font-semibold text-gray-500 uppercase tracking-wider text-[10px] whitespace-nowrap">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-50">
+                      {TRANSPORTATION_COSTS.map((r, i) => (
+                        <tr key={i} className="hover:bg-gray-50/60">
+                          <td className="py-2.5 px-3 font-mono font-medium text-gray-700">{r.chargeCode}</td>
+                          <td className="py-2.5 px-3 text-gray-700">{r.description}</td>
+                          <td className="py-2.5 px-3 text-gray-600">{r.qty}</td>
+                          <td className="py-2.5 px-3 text-gray-600">{r.unitCost}</td>
+                          <td className="py-2.5 px-3 font-semibold text-gray-800">{r.total}</td>
+                          <td className="py-2.5 px-3 text-gray-500">{r.currency}</td>
+                          <td className="py-2.5 px-3">
+                            <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${statusCls[r.status] ?? 'bg-gray-100 text-gray-500'}`}>
+                              {r.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Summary row */}
+              <div className="bg-gray-50 rounded-xl px-4 py-3 flex items-center justify-between text-xs">
+                <span className="text-gray-500">Total Charges for Order <span className="font-semibold text-gray-700">{order.orderNo}</span></span>
+                <span className="text-sm font-bold text-primary-600">${(fulfillTotal + transTotal).toFixed(2)} USD</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ─── Status badge ─────────────────────────────────────────────────────────────
 function StatusBadge({ status }: { status: string }) {
   const cls: Record<string, string> = {
     'Shipped':        'bg-blue-500 text-white',
     'In Progress':    'bg-orange-400 text-white',
     'Staged':         'bg-yellow-400 text-white',
-    'Committed':      'bg-violet-500 text-white',
-    'Commit Blocked': 'bg-gray-100 text-gray-600 border border-gray-300',
+    'Picked':         'bg-teal-500 text-white',
+    'Planned':        'bg-indigo-400 text-white',
+    'Commit Blocked': 'bg-gray-500 text-white border-0',
     'Paid':           'bg-green-500 text-white',
     'Billed':         'bg-teal-500 text-white',
     'Problem':        'bg-red-500 text-white',
@@ -444,14 +695,14 @@ export default function OutboundInquiry() {
   const [attachOrder,  setAttachOrder]  = useState<OutboundOrder | null>(null)
   const [printOrder,   setPrintOrder]   = useState<OutboundOrder | null>(null)
 
+  const [itemDetailOrder, setItemDetailOrder] = useState<OutboundOrder | null>(null)
+  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
+
   const filtered = activeTab === 'All' ? ORDERS : ORDERS.filter(o => o.status === activeTab)
 
   const TABLE_COLS = [
-    'Facility','Customer','Order #','Status','Rush','Order Type','Load #','PO #',
-    'Order Created By','Order Dynamic Property','Shipout Date','Created Date',
-    'Create Time','Update Time','Ship To City','Ship To State','Ship To Zip Code',
-    'Ship To Country','In Yard Time','Load Time','Ship Method','Row/Equipment No',
-    'Order Note','Shipping Account No','Source','Ship Not Before','BOL Note',
+    'Facility','Customer','Order #','Status','Rush','Order Type','Load #','PO #','SO #',
+    'Fulfillment Cost','Transportation Cost','Gate Check-In','Gate Check-Out',
     'Attachment','Action',
   ]
 
@@ -560,6 +811,7 @@ export default function OutboundInquiry() {
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
                 <th className="w-8 px-3 py-2.5"><input type="checkbox" className="rounded border-gray-300" /></th>
+                <th className="w-8 px-2 py-2.5"></th>
                 {TABLE_COLS.map(h => (
                   <th key={h} className="text-left py-2.5 px-3 text-[10px] font-semibold text-gray-500 uppercase whitespace-nowrap tracking-wider">{h}</th>
                 ))}
@@ -567,39 +819,34 @@ export default function OutboundInquiry() {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {filtered.length === 0 ? (
-                <tr><td colSpan={30} className="text-center py-12 text-gray-400">No data available</td></tr>
+                <tr><td colSpan={12} className="text-center py-12 text-gray-400">No data available</td></tr>
               ) : filtered.map(row => (
                 <tr key={row.id} className="hover:bg-gray-50/70 transition-colors">
                   <td className="px-3 py-2.5"><input type="checkbox" className="rounded border-gray-300" /></td>
+                  {/* expand button */}
+                  <td className="px-2 py-2.5">
+                    <button
+                      onClick={() => setItemDetailOrder(row)}
+                      className="text-gray-400 hover:text-primary-600 transition-colors"
+                      title="View Item Level Details"
+                    >
+                      <ChevronDown size={14} className="-rotate-90" />
+                    </button>
+                  </td>
                   <td className="py-2.5 px-3 whitespace-nowrap text-gray-700">{row.facility}</td>
                   <td className="py-2.5 px-3 whitespace-nowrap font-medium text-gray-800">{row.customer}</td>
                   <td className="py-2.5 px-3 whitespace-nowrap text-primary-600 font-medium cursor-pointer hover:underline">{row.orderNo}</td>
                   <td className="py-2.5 px-3 whitespace-nowrap"><StatusBadge status={row.status} /></td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-center">
-                    {row.rush && <span className="bg-red-100 text-red-600 text-[9px] font-bold px-1.5 py-0.5 rounded">RUSH</span>}
-                  </td>
+                  <td className="py-2.5 px-3 whitespace-nowrap text-center text-gray-500 text-xs">{row.rush ? <span className="bg-red-100 text-red-600 text-[9px] font-bold px-1.5 py-0.5 rounded">RUSH</span> : 'No'}</td>
                   <td className="py-2.5 px-3 whitespace-nowrap text-gray-600">{row.orderType}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-primary-600 cursor-pointer hover:underline">{row.loadNo}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-600">{row.poNo}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-600">{row.orderCreatedBy}</td>
-                  <td className="py-2.5 px-3 max-w-[120px] truncate text-gray-500">{row.orderDynamicProperty}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-600">{row.shipoutDate}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-600">{row.createdDate}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-500">{row.createTime}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-500">{row.updateTime}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-600">{row.shipToCity}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-600">{row.shipToState}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-600">{row.shipToZipCode}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-600">{row.shipToCountry}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-500">{row.inYardTime}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-500">{row.loadTime}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-600">{row.shipMethod}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-500">{row.rowEquipmentNo}</td>
-                  <td className="py-2.5 px-3 max-w-[80px] truncate text-gray-500">{row.orderNote || '–'}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-500">{row.shippingAccountNo}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-500">{row.source}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-500">{row.shipNotBefore}</td>
-                  <td className="py-2.5 px-3 max-w-[80px] truncate text-gray-500">{row.bolNote || '–'}</td>
+                  <td className="py-2.5 px-3 whitespace-nowrap text-primary-600 cursor-pointer hover:underline max-w-[140px] truncate">{row.loadNo || '–'}</td>
+                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-600 max-w-[140px] truncate">{row.poNo || '–'}</td>
+                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-600">{row.soNo || '–'}</td>
+                  {/* 4 new cols */}
+                  <td className="py-2.5 px-3 whitespace-nowrap text-emerald-700 font-medium">{row.fulfillmentCost}</td>
+                  <td className="py-2.5 px-3 whitespace-nowrap text-blue-700 font-medium">{row.transportationCost}</td>
+                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 text-[11px]">{row.gateCheckIn}</td>
+                  <td className="py-2.5 px-3 whitespace-nowrap text-gray-500 text-[11px]">{row.gateCheckOut}</td>
                   {/* Attachment */}
                   <td className="py-2.5 px-3 whitespace-nowrap">
                     <button onClick={() => setAttachOrder(row)}
@@ -625,6 +872,7 @@ export default function OutboundInquiry() {
       {/* Modals */}
       {attachOrder && <AttachmentModal order={attachOrder} onClose={() => setAttachOrder(null)} />}
       {printOrder  && <PrintLabelsModal order={printOrder}  onClose={() => setPrintOrder(null)} />}
+      {itemDetailOrder && <ItemLevelDetailsModal order={itemDetailOrder} onClose={() => setItemDetailOrder(null)} />}
     </div>
   )
 }
