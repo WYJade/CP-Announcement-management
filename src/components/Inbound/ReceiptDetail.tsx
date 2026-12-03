@@ -1,170 +1,344 @@
-import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Package, Truck, Calendar, MapPin } from 'lucide-react'
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, ChevronDown, MoreHorizontal, Plus } from 'lucide-react'
 
-const RECEIPT_DATA = {
-  receiptNo: 'RN-110210',
-  poNo: 'PO-20260624-201',
-  customer: 'FASHIONWAVE',
-  facility: 'Valley View',
-  status: 'Imported',
-  receivedDate: '2026-06-24',
-  totalQty: 2400,
-  poQty: 2400,
-  variance: 0,
-  rush: 'No',
-  title: 'FASHIONWAVE',
-  destinationCode: '',
-  items: [
-    { sku: 'FW-2024-SUMMER-A', description: 'Summer Collection Tee - White', qty: 600, status: 'Put Away' },
-    { sku: 'FW-2024-SUMMER-B', description: 'Summer Collection Tee - Black', qty: 600, status: 'Put Away' },
-    { sku: 'FW-2024-SUMMER-C', description: 'Summer Collection Shorts', qty: 600, status: 'Put Away' },
-    { sku: 'FW-2024-SUMMER-D', description: 'Summer Collection Dress', qty: 600, status: 'Put Away' },
-  ],
-  timeline: [
-    { time: '2026-06-24 10:30', event: 'Receipt completed, all items put away', actor: 'Warehouse System' },
-    { time: '2026-06-24 09:45', event: 'Quality check passed, no damages found', actor: 'QC Team' },
-    { time: '2026-06-24 08:30', event: 'Unloading completed, count verified', actor: 'Inbound Team' },
-    { time: '2026-06-24 07:00', event: 'Truck arrived at dock #3', actor: 'Yard Management' },
-    { time: '2026-06-23 16:00', event: 'Appointment confirmed for 2026-06-24 AM', actor: 'System' },
-  ],
+// ─── Mock receipt data ────────────────────────────────────────────────────────
+const MOCK_RECEIPTS: Record<string, {
+  receiptNo: string
+  customer: string
+  facility: string
+  title: string
+  poNo: string
+  reference: string
+  transload: boolean
+  rush: boolean
+  carrier: string
+  receiptType: string
+  receiveType: string
+  seal: string
+  containerNo: string
+  containerSize: string
+  trailerSize: string
+  trailerNo: string
+  goodsType: string
+  bol: string
+  shippingMethod: string
+  trackingNo: string
+  note: string
+  appointmentTime: string
+  estimatedDeparture: string
+  items: { index: number; item: string; uom: string; qty: number; lotNo: string; palletQty: number; supplier: string; goodsType: string; expiration: string }[]
+  dynamicFields: string
+  itemListDynamic: string
+}> = {
+  'RN-12337': {
+    receiptNo: 'RN-12337', customer: 'TCL NORTH AMERICA-TCLNOR0001', facility: 'Innovation',
+    title: 'ORG-122044', poNo: 'UI005316 backorder 1', reference: 'PRO0004104',
+    transload: false, rush: false,
+    carrier: '', receiptType: '', receiveType: '', seal: '',
+    containerNo: '', containerSize: '', trailerSize: '', trailerNo: '',
+    goodsType: 'Good', bol: '', shippingMethod: '',
+    trackingNo: '', note: 'Cancel Reason:OLD',
+    appointmentTime: '', estimatedDeparture: '',
+    items: [{ index: 1, item: '02-32-00009', uom: 'EA', qty: 1, lotNo: '-', palletQty: 0, supplier: 'ORG-718492', goodsType: 'GOOD', expiration: '' }],
+    dynamicFields: 'Dynamic Fields:',
+    itemListDynamic: '02-32-00009',
+  },
+  'RN-134826': {
+    receiptNo: 'RN-134826', customer: 'TCL NORTH AMERICA-TCLNOR0001', facility: 'Valley View',
+    title: 'ORG-122044', poNo: 'BPXFERUN501', reference: 'OKD000026Z',
+    transload: false, rush: false,
+    carrier: '', receiptType: '', receiveType: '', seal: '',
+    containerNo: '', containerSize: '', trailerSize: '', trailerNo: '',
+    goodsType: 'Good', bol: '', shippingMethod: '',
+    trackingNo: '', note: '',
+    appointmentTime: '', estimatedDeparture: '',
+    items: [{ index: 1, item: '02-32-00009', uom: 'EA', qty: 720, lotNo: '-', palletQty: 0, supplier: 'ORG-718492', goodsType: 'GOOD', expiration: '' }],
+    dynamicFields: 'Dynamic Fields:',
+    itemListDynamic: '02-32-00009',
+  },
+}
+
+function FormSection({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl mb-4 overflow-hidden">
+      <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+        <span className="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+          {number}
+        </span>
+        <h2 className="text-sm font-bold text-gray-900">{title}</h2>
+      </div>
+      <div className="px-6 py-5">
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function FormField({ label, required = false, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="block text-xs font-medium text-gray-600 mb-1.5">
+        {label}{required && <span className="text-red-500 ml-0.5">*</span>}
+      </label>
+      {children}
+    </div>
+  )
+}
+
+function SelectInput({ value, placeholder, options = [] }: { value?: string; placeholder?: string; options?: string[] }) {
+  return (
+    <div className="relative">
+      <select defaultValue={value || ''} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:border-primary-400 appearance-none bg-white pr-8">
+        {placeholder && <option value="" disabled>{placeholder}</option>}
+        {value && <option value={value}>{value}</option>}
+        {options.map(o => <option key={o}>{o}</option>)}
+      </select>
+      <ChevronDown size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+    </div>
+  )
+}
+
+function TextInput({ value, placeholder }: { value?: string; placeholder?: string }) {
+  return (
+    <input type="text" defaultValue={value || ''} placeholder={placeholder || ''}
+      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:border-primary-400" />
+  )
+}
+
+function Toggle({ checked }: { checked: boolean }) {
+  return (
+    <div className={`w-10 h-5 rounded-full relative transition-colors ${checked ? 'bg-primary-500' : 'bg-gray-200'}`}>
+      <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-0.5'}`} />
+    </div>
+  )
 }
 
 export default function ReceiptDetail() {
   const navigate = useNavigate()
+  const { id } = useParams<{ id: string }>()
+  const [dynExpanded, setDynExpanded] = useState(true)
+  const [itemDynExpanded, setItemDynExpanded] = useState(true)
+
+  const receipt = id ? (MOCK_RECEIPTS[id] ?? MOCK_RECEIPTS['RN-12337']) : MOCK_RECEIPTS['RN-12337']
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
-      {/* Breadcrumb */}
-      <button
-        onClick={() => navigate('/inbound/inquiry')}
-        className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 mb-4 transition-colors"
-      >
-        <ArrowLeft size={14} />
-        Back to Inbound Inquiry
+      {/* Back + header */}
+      <button onClick={() => navigate('/inbound/inquiry')}
+        className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 mb-5 transition-colors">
+        <ArrowLeft size={14} /> Inbound Inquiry
       </button>
 
-      {/* Header */}
-      <div className="flex items-start justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Receipt Detail</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Receipt #{RECEIPT_DATA.receiptNo} · PO #{RECEIPT_DATA.poNo}
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-green-100 text-green-700">
-          <CheckCircle2 size={14} />
-          {RECEIPT_DATA.status}
-        </span>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">Inbound Receipt Entry</h1>
+        <button className="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700">
+          Update Receipt
+        </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-6">
-        {/* Left: Main info */}
-        <div className="col-span-2 space-y-5">
-          {/* Summary cards */}
-          <div className="grid grid-cols-3 gap-4">
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
-              <p className="text-2xl font-bold text-green-700">{RECEIPT_DATA.totalQty.toLocaleString()}</p>
-              <p className="text-xs text-green-600 mt-1">Total Received</p>
+      {/* ── 1. Receipt Info ── */}
+      <FormSection number={1} title="Receipt Info">
+        <div className="grid grid-cols-4 gap-4 mb-4">
+          <FormField label="Customer" required>
+            <SelectInput value={receipt.customer} />
+          </FormField>
+          <FormField label="Facility" required>
+            <SelectInput value={receipt.facility} options={['Valley View','Innovation','Savannah DC']} />
+          </FormField>
+          <FormField label="Title" required>
+            <div className="flex gap-1">
+              <div className="flex-1 relative">
+                <input type="text" defaultValue={receipt.title}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary-400 pr-8" />
+                <button className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"><X size={13} /></button>
+              </div>
+              <button className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50"><ChevronDown size={13} className="text-gray-400" /></button>
             </div>
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
-              <p className="text-2xl font-bold text-blue-700">{RECEIPT_DATA.poQty.toLocaleString()}</p>
-              <p className="text-xs text-blue-600 mt-1">PO Quantity</p>
-            </div>
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-center">
-              <p className="text-2xl font-bold text-gray-700">{RECEIPT_DATA.variance}</p>
-              <p className="text-xs text-gray-600 mt-1">Variance</p>
-            </div>
+          </FormField>
+          <FormField label="Purchase Order No." required>
+            <TextInput value={receipt.poNo} />
+          </FormField>
+        </div>
+        <div className="grid grid-cols-3 gap-6">
+          <FormField label="Reference">
+            <TextInput value={receipt.reference} />
+          </FormField>
+          <div className="flex flex-col justify-end">
+            <FormField label="Transload">
+              <div className="flex items-center gap-2 mt-1">
+                <Toggle checked={receipt.transload} />
+              </div>
+            </FormField>
           </div>
-
-          {/* Items table */}
-          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-100">
-              <h3 className="text-sm font-semibold text-gray-900">Received Items ({RECEIPT_DATA.items.length})</h3>
-            </div>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="text-left py-2.5 px-4 text-xs font-semibold text-gray-500 uppercase">SKU</th>
-                  <th className="text-left py-2.5 px-4 text-xs font-semibold text-gray-500 uppercase">Description</th>
-                  <th className="text-right py-2.5 px-4 text-xs font-semibold text-gray-500 uppercase">Qty</th>
-                  <th className="text-left py-2.5 px-4 text-xs font-semibold text-gray-500 uppercase">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {RECEIPT_DATA.items.map((item, i) => (
-                  <tr key={i} className="border-b border-gray-100">
-                    <td className="py-2.5 px-4 font-mono text-xs text-gray-700">{item.sku}</td>
-                    <td className="py-2.5 px-4 text-gray-700">{item.description}</td>
-                    <td className="py-2.5 px-4 text-right font-medium text-gray-900">{item.qty}</td>
-                    <td className="py-2.5 px-4">
-                      <span className="text-xs font-medium text-green-600">{item.status}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Timeline */}
-          <div className="bg-white border border-gray-200 rounded-xl p-5">
-            <h3 className="text-sm font-semibold text-gray-900 mb-4">Receipt Timeline</h3>
-            <div className="space-y-4">
-              {RECEIPT_DATA.timeline.map((entry, i) => (
-                <div key={i} className="flex gap-3">
-                  <div className="flex flex-col items-center">
-                    <div className={`w-2.5 h-2.5 rounded-full ${i === 0 ? 'bg-green-500' : 'bg-gray-300'}`} />
-                    {i < RECEIPT_DATA.timeline.length - 1 && <div className="w-px h-full bg-gray-200 mt-1" />}
-                  </div>
-                  <div className="pb-4">
-                    <p className="text-sm text-gray-800">{entry.event}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{entry.time} · {entry.actor}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="flex flex-col justify-end">
+            <FormField label="Rush">
+              <div className="flex items-center gap-2 mt-1">
+                <Toggle checked={receipt.rush} />
+              </div>
+            </FormField>
           </div>
         </div>
+      </FormSection>
 
-        {/* Right: Details sidebar */}
-        <div className="space-y-4">
-          <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
-            <h3 className="text-sm font-semibold text-gray-900 mb-2">Details</h3>
-            <div className="space-y-2.5 text-sm">
-              <div className="flex items-center gap-2">
-                <Package size={13} className="text-gray-400" />
-                <span className="text-gray-500 w-20">Customer</span>
-                <span className="text-gray-900 font-medium">{RECEIPT_DATA.customer}</span>
+      {/* ── 2. Freight Term ── */}
+      <FormSection number={2} title="Freight Term">
+        <div className="grid grid-cols-4 gap-4 mb-4">
+          <FormField label="Carrier">
+            <SelectInput placeholder="Search carrier" />
+          </FormField>
+          <FormField label="Receipt Type">
+            <SelectInput placeholder="Receipt Type" />
+          </FormField>
+          <FormField label="Receive Type">
+            <SelectInput placeholder="Receive Type" />
+          </FormField>
+          <FormField label="Seal">
+            <TextInput value={receipt.seal} placeholder="Enter seal no" />
+          </FormField>
+        </div>
+        <div className="grid grid-cols-4 gap-4 mb-4">
+          <FormField label="Container No.">
+            <TextInput value={receipt.containerNo} placeholder="Enter container no" />
+          </FormField>
+          <FormField label="Container Size">
+            <SelectInput placeholder="Container Size" />
+          </FormField>
+          <FormField label="Trailer Size">
+            <SelectInput placeholder="Trailer Size" />
+          </FormField>
+          <FormField label="Trailer No.">
+            <TextInput value={receipt.trailerNo} placeholder="Enter trailer no." />
+          </FormField>
+        </div>
+        <div className="grid grid-cols-3 gap-4 mb-4">
+          <FormField label="Goods Type">
+            <SelectInput value={receipt.goodsType} options={['Good','Damaged','Mixed']} />
+          </FormField>
+          <FormField label="BOL">
+            <TextInput value={receipt.bol} placeholder="Enter BOL" />
+          </FormField>
+          <FormField label="Shipping Method">
+            <SelectInput placeholder="Shipping Method" />
+          </FormField>
+        </div>
+        <FormField label="Tracking No">
+          <TextInput placeholder="Enter Tracking No separated by commas" />
+        </FormField>
+        {receipt.note && (
+          <div className="mt-4">
+            <FormField label="Note">
+              <div className="border border-gray-200 rounded-lg px-3 py-2 text-sm text-orange-600 bg-orange-50 min-h-[36px]">
+                {receipt.note}
               </div>
-              <div className="flex items-center gap-2">
-                <MapPin size={13} className="text-gray-400" />
-                <span className="text-gray-500 w-20">Facility</span>
-                <span className="text-gray-900 font-medium">{RECEIPT_DATA.facility}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Calendar size={13} className="text-gray-400" />
-                <span className="text-gray-500 w-20">Received</span>
-                <span className="text-gray-900 font-medium">{RECEIPT_DATA.receivedDate}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Truck size={13} className="text-gray-400" />
-                <span className="text-gray-500 w-20">Rush</span>
-                <span className="text-gray-900">{RECEIPT_DATA.rush}</span>
-              </div>
-            </div>
+            </FormField>
           </div>
+        )}
+      </FormSection>
 
-          <div className="bg-green-50 border border-green-200 rounded-xl p-5">
-            <div className="flex items-center gap-2 mb-2">
-              <CheckCircle2 size={16} className="text-green-600" />
-              <span className="text-sm font-semibold text-green-800">All Items Put Away</span>
+      {/* ── 3. Dates ── */}
+      <FormSection number={3} title="Dates">
+        <div className="grid grid-cols-2 gap-6">
+          <FormField label="Appointment Time">
+            <div className="relative">
+              <input type="text" placeholder="Select date"
+                className="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-primary-400" />
+              <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             </div>
-            <p className="text-xs text-green-600 leading-relaxed">
-              All {RECEIPT_DATA.totalQty.toLocaleString()} items have been received, inspected, and stored. 
-              They are now available for outbound fulfillment.
-            </p>
+          </FormField>
+          <FormField label="Estimated Time Of Departure">
+            <div className="relative">
+              <input type="text" placeholder="Select date"
+                className="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-primary-400" />
+              <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+          </FormField>
+        </div>
+      </FormSection>
+
+      {/* ── 4. Item List ── */}
+      <FormSection number={4} title="Item List">
+        <div className="flex justify-end mb-3">
+          <button className="flex items-center gap-1.5 px-3 py-2 bg-primary-600 text-white text-xs font-medium rounded-lg hover:bg-primary-700">
+            <Plus size={13} /> Add Item Line
+          </button>
+        </div>
+        <div className="border border-gray-200 rounded-xl overflow-hidden">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="bg-gray-50 border-b border-gray-200">
+                {['Index','Item','UOM','Qty','Lot #','Pallet Qty','Supplier','Goods Type','Expiration','Actions'].map(h => (
+                  <th key={h} className="text-left py-2.5 px-3 font-semibold text-gray-500 uppercase tracking-wider text-[10px] whitespace-nowrap">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {receipt.items.map((item, i) => (
+                <tr key={i} className="border-b border-gray-100 hover:bg-gray-50">
+                  <td className="py-3 px-3 text-gray-500">#{item.index}</td>
+                  <td className="py-3 px-3 text-primary-600 font-medium">{item.item}</td>
+                  <td className="py-3 px-3 text-primary-600">{item.uom}</td>
+                  <td className="py-3 px-3 text-gray-700 font-medium">{item.qty}</td>
+                  <td className="py-3 px-3 text-gray-500">{item.lotNo}</td>
+                  <td className="py-3 px-3 text-gray-700">{item.palletQty}</td>
+                  <td className="py-3 px-3 text-primary-600">{item.supplier}</td>
+                  <td className="py-3 px-3 text-primary-600 font-medium">{item.goodsType}</td>
+                  <td className="py-3 px-3 text-gray-400">{item.expiration || '—'}</td>
+                  <td className="py-3 px-3">
+                    <button className="text-gray-400 hover:text-gray-600 p-1 rounded hover:bg-gray-100">
+                      <MoreHorizontal size={13} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </FormSection>
+
+      {/* ── 5. Dynamic Fields ── */}
+      <div className="bg-white border border-gray-200 rounded-xl mb-4 overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <div className="flex items-center gap-3">
+            <span className="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold flex items-center justify-center shrink-0">5</span>
+            <h2 className="text-sm font-bold text-gray-900">Dynamic Fields</h2>
           </div>
+          <button className="px-3 py-1.5 bg-primary-600 text-white text-xs font-medium rounded-lg hover:bg-primary-700">
+            Update Dynamic Fields
+          </button>
+        </div>
+        <div className="px-6 py-5">
+          {/* Dynamic Fields section */}
+          <button onClick={() => setDynExpanded(v => !v)}
+            className="flex items-center gap-2 text-primary-600 text-sm font-medium mb-3">
+            Dynamic Fields:
+            <ChevronDown size={14} className={`transition-transform ${dynExpanded ? '' : '-rotate-90'}`} />
+          </button>
+          {dynExpanded && (
+            <div className="text-sm text-gray-400 italic mb-4">— No dynamic fields —</div>
+          )}
+
+          {/* Item List Dynamic Fields */}
+          <p className="text-sm font-medium text-gray-700 mb-2">Item List Dynamic Fields:</p>
+          <button onClick={() => setItemDynExpanded(v => !v)}
+            className="flex items-center gap-2 text-primary-600 text-sm font-medium">
+            {receipt.itemListDynamic}
+            <ChevronDown size={14} className={`transition-transform ${itemDynExpanded ? '' : '-rotate-90'}`} />
+          </button>
+          {itemDynExpanded && (
+            <div className="mt-2 text-sm text-gray-400 italic">— No item dynamic fields —</div>
+          )}
         </div>
       </div>
     </div>
+  )
+}
+
+// small X helper used inside JSX
+function X({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
   )
 }
