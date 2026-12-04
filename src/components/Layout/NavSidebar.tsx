@@ -197,6 +197,17 @@ const menuItems: MenuItem[] = [
     ],
   },
 
+  // ── Warehouse Map (between Finance and Retail Operations) ────────────────
+  {
+    id: 'warehouse-map-nav',
+    label: 'Warehouse Map',
+    icon: <Map size={16} />,
+    expandable: true,
+    children: [
+      { id: 'my-inventory', label: 'My Inventory', path: '/warehouse-map/my-inventory' },
+    ],
+  },
+
   // ── Retail Operations ─────────────────────────────────────────────────────
   {
     id: 'performance',
@@ -262,7 +273,7 @@ const menuItems: MenuItem[] = [
   },
   {
     id: 'webmethods',
-    label: 'EDI',
+    label: 'Web Methods',
     icon: <Link2 size={16} />,
     expandable: true,
     children: [

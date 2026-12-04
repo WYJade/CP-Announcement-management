@@ -42,6 +42,7 @@ import OrderEntry from './components/Orders/OrderEntry'
 import EntryList from './components/Yard/EntryList'
 import EntryDetail from './components/Yard/EntryDetail'
 import SalesOrderPage from './components/Orders/SalesOrder'
+import MyInventory from './components/WarehouseMap/MyInventory'
 import InsightsSubPage from './components/Insights/InsightsSubPage'
 
 import LandingPage from './components/Landing/LandingPage'
@@ -143,6 +144,9 @@ function App() {
         <Route path="yard/entry-list" element={<EntryList />} />
         <Route path="yard/entry-detail/:id" element={<EntryDetail />} />
 
+        {/* Warehouse Map */}
+        <Route path="warehouse-map/my-inventory" element={<MyInventory />} />
+
         {/* Insights — Dashboards & Reports */}
         <Route path="insights/kpi"          element={<InsightsSubPage pageKey="kpi" />} />
         <Route path="insights/otif"         element={<InsightsSubPage pageKey="otif" />} />
@@ -169,6 +173,8 @@ function App() {
         <Route path="sales/wholesale" element={<WholesaleOrders />} />
         <Route path="sales/retail" element={<RetailOrders />} />
         <Route path="sales/sales-order" element={<SalesOrderPage />} />
+        {/* Warehouse Map */}
+        <Route path="warehouse-map/my-inventory" element={<MyInventory />} />
         {/* Inbound */}
         <Route path="inbound/inquiry" element={<InboundInquiry />} />
         <Route path="inbound/receipt/:id" element={<ReceiptDetail />} />
