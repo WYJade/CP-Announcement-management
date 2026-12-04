@@ -229,8 +229,6 @@ const menuItems: MenuItem[] = [
       { id: 'insights-otif',    label: 'OTIF',           path: '/insights/otif' },
       { id: 'insights-ticket',  label: 'Ticket Insights',path: '/insights/ticket' },
 
-      { id: 'insights-reports-header', label: 'Reports', groupLabel: true },
-
       { id: 'insights-returns-header', label: 'Returns Reports', groupLabel: true },
       { id: 'insights-return-report',  label: 'Return Report' },
       { id: 'insights-restock',        label: 'Restock Report' },
