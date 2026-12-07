@@ -161,13 +161,13 @@ const MOCK_DATA: InboundRecord[] = [
 
 // ─── Charge Line Item data ────────────────────────────────────────────────────
 const CHARGE_LINES = [
-  { invoiceType:'Storage',     invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly',                 uom:'Large Bin',  priceOrMarkup:'$4.000',   qty:2,    amount:'$8.00'      },
-  { invoiceType:'Storage',     invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;REGULAR PALLET',  uom:'Pallet',     priceOrMarkup:'$9.000',   qty:2477, amount:'$22,293.00' },
-  { invoiceType:'Storage',     invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;OVERSIZED PALLET', uom:'Pallet',     priceOrMarkup:'$11.700',  qty:9,    amount:'$105.30'    },
-  { invoiceType:'Storage',     invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;REGULAR PALLET',  uom:'Rack',       priceOrMarkup:'$9.000',   qty:359,  amount:'$3,231.00'  },
-  { invoiceType:'Fulfillment', invoiceStatus:'Invoiced', itemName:'Pick & Pack',        description:'Standard Pick & Pack Fee Per Unit',               uom:'EA',         priceOrMarkup:'$0.450',   qty:1,    amount:'$0.45'      },
-  { invoiceType:'Transport',   invoiceStatus:'Invoiced', itemName:'Base Freight',       description:'Base LTL Freight Charge',                         uom:'Shipment',   priceOrMarkup:'$87.000',  qty:1,    amount:'$87.00'     },
-  { invoiceType:'Transport',   invoiceStatus:'Pending',  itemName:'Fuel Surcharge',     description:'Standard Fuel Surcharge',                         uom:'Shipment',   priceOrMarkup:'$14.350',  qty:1,    amount:'$14.35'     },
+  { chargeLineId:'CLN-1001', invoiceNo:'—',            invoiceType:'Storage',     invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly',                 uom:'Large Bin',  priceOrMarkup:'$4.000',   qty:2,    amount:'$8.00'      },
+  { chargeLineId:'CLN-1002', invoiceNo:'—',            invoiceType:'Storage',     invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;REGULAR PALLET',  uom:'Pallet',     priceOrMarkup:'$9.000',   qty:2477, amount:'$22,293.00' },
+  { chargeLineId:'CLN-1003', invoiceNo:'—',            invoiceType:'Storage',     invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;OVERSIZED PALLET', uom:'Pallet',     priceOrMarkup:'$11.700',  qty:9,    amount:'$105.30'    },
+  { chargeLineId:'CLN-1004', invoiceNo:'—',            invoiceType:'Storage',     invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;REGULAR PALLET',  uom:'Rack',       priceOrMarkup:'$9.000',   qty:359,  amount:'$3,231.00'  },
+  { chargeLineId:'CLN-1005', invoiceNo:'INV-20240123', invoiceType:'Fulfillment', invoiceStatus:'Invoiced', itemName:'Pick & Pack',        description:'Standard Pick & Pack Fee Per Unit',               uom:'EA',         priceOrMarkup:'$0.450',   qty:1,    amount:'$0.45'      },
+  { chargeLineId:'CLN-1006', invoiceNo:'INV-20240123', invoiceType:'Transport',   invoiceStatus:'Invoiced', itemName:'Base Freight',       description:'Base LTL Freight Charge',                         uom:'Shipment',   priceOrMarkup:'$87.000',  qty:1,    amount:'$87.00'     },
+  { chargeLineId:'CLN-1007', invoiceNo:'—',            invoiceType:'Transport',   invoiceStatus:'Pending',  itemName:'Fuel Surcharge',     description:'Standard Fuel Surcharge',                         uom:'Shipment',   priceOrMarkup:'$14.350',  qty:1,    amount:'$14.35'     },
 ]
 
 const STATUS_CLS: Record<string, string> = {
@@ -282,7 +282,7 @@ function ItemLevelModal({ record, onClose }: { record: InboundRecord; onClose: (
                 <table className="text-xs border-collapse min-w-max w-full">
                   <thead>
                     <tr className="border-b border-gray-200">
-                      {['Invoice #','Invoice Type','Invoice Status','Item Name','Description','UOM','Price Or Markup','Qty','Amount'].map(h => (
+                      {['Charge Line Id','Invoice #','Invoice Type','Invoice Status','Item Name','Description','UOM','Price Or Markup','Qty','Amount'].map(h => (
                         <th key={h} className="text-left py-2 px-3 font-semibold text-gray-600 text-[10px] whitespace-nowrap border-r border-gray-100 last:border-0">{h}</th>
                       ))}
                     </tr>
@@ -290,7 +290,8 @@ function ItemLevelModal({ record, onClose }: { record: InboundRecord; onClose: (
                   <tbody className="divide-y divide-gray-50">
                     {CHARGE_LINES.map((r, i) => (
                       <tr key={i} className="hover:bg-gray-50/60">
-                        <td className="py-2.5 px-3 text-gray-400 border-r border-gray-100">—</td>
+                        <td className="py-2.5 px-3 font-mono text-gray-700 border-r border-gray-100">{r.chargeLineId}</td>
+                        <td className="py-2.5 px-3 text-gray-500 border-r border-gray-100">{r.invoiceNo}</td>
                         <td className="py-2.5 px-3 text-gray-600 border-r border-gray-100">{r.invoiceType}</td>
                         <td className="py-2.5 px-3 border-r border-gray-100">
                           <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${STATUS_CLS[r.invoiceStatus] ?? 'bg-gray-100 text-gray-500'}`}>{r.invoiceStatus}</span>
