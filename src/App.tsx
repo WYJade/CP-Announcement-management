@@ -43,6 +43,7 @@ import EntryList from './components/Yard/EntryList'
 import EntryDetail from './components/Yard/EntryDetail'
 import SalesOrderPage from './components/Orders/SalesOrder'
 import MyInventory from './components/WarehouseMap/MyInventory'
+import MonthlyKPI from './components/Insights/MonthlyKPI'
 import InsightsSubPage from './components/Insights/InsightsSubPage'
 
 import LandingPage from './components/Landing/LandingPage'
@@ -123,6 +124,7 @@ function App() {
 
         {/* Insights */}
         <Route path="insights" element={<InsightsPage />} />
+        <Route path="insights/monthly-kpi" element={<MonthlyKPI />} />
 
         {/* User Profile */}
         <Route path="profile" element={<UserProfile />} />
@@ -188,7 +190,9 @@ function App() {
         <Route path="support/requests" element={<RequestsView />} />
         {/* Insights */}
         <Route path="insights/kpi"          element={<InsightsSubPage pageKey="kpi" />} />
+        <Route path="insights/monthly-kpi"  element={<MonthlyKPI />} />
         <Route path="insights/otif"         element={<InsightsSubPage pageKey="otif" />} />
+        <Route path="insights/monthly-kpi"  element={<MonthlyKPI />} />
         <Route path="insights/otif-summary" element={<InsightsSubPage pageKey="otif-summary" />} />
         <Route path="insights/lead-time"    element={<InsightsSubPage pageKey="lead-time" />} />
         <Route path="insights/penalties"    element={<InsightsSubPage pageKey="penalties" />} />

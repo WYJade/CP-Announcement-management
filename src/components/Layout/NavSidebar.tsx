@@ -63,6 +63,7 @@ const menuItems: MenuItem[] = [
     children: [
       { id: 'otif', label: 'OTIF', path: '/dashboard/otif' },
       { id: 'kpi', label: 'KPI', path: '/dashboard/kpi' },
+      { id: 'monthly-kpi', label: 'Monthly KPI', path: '/insights/monthly-kpi' },
       { id: 'ticket-insights', label: 'Ticket Insights' },
     ],
   },

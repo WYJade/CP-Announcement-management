@@ -27,7 +27,7 @@ import { useAssistant } from '../../context/AssistantContext'
 
 const PANEL_WIDTH = 360
 
-// ─── Path → readable label ────────────────────────────────────────────────────
+// ─── Path �?readable label ────────────────────────────────────────────────────
 function getPageLabel(pathname: string): string {
   const map: Record<string, string> = {
     '/': 'Home', '/home': 'Home', '/dashboard/otif': 'OTIF Dashboard', '/dashboard/kpi': 'KPI Dashboard',
@@ -65,7 +65,7 @@ function getChatPageLabel(pathname: string): string {
 function getReply(question: string, page: string): string {
   const q = question.toLowerCase()
   if (q.includes('track') && q.includes('order')) return `I can help you track that order. Please check the Shipment Tracking page for real-time status, or use the search bar to look up by order number.`
-  if (q.includes('freight') || q.includes('quote')) return `To calculate freight cost, go to Outbound → Freight Quote. Fill in origin, destination, dimensions, and weight.`
+  if (q.includes('freight') || q.includes('quote')) return `To calculate freight cost, go to Outbound �?Freight Quote. Fill in origin, destination, dimensions, and weight.`
   if (q.includes('claim') || q.includes('dispute')) return `On the **${page}** page you can file new claims, track existing ones, and view dispute history. Click "File New Claim" to start.`
   if (q.includes('help') || q.includes('how')) return `On the **${page}** page, use the filters at the top to search by date, customer, or status. Click any row to view details.`
   if (q.includes('export') || q.includes('download')) return `On **${page}**, use the Export button at the top right of the table.`
@@ -190,6 +190,95 @@ function AssistantBody({ onReset }: { onReset?: () => void }) {
   )
 }
 
+// ─── Customer Switcher ───────────────────────────────────────────────────────
+const CUSTOMERS_LIST = [
+  { name: 'ADOORN LLC',                 code: 'ADOLLC0001' },
+  { name: 'DAGNE DOVER',                code: 'DAGDOV0002' },
+  { name: '5 Star Apparel LLC',         code: 'OGROUP0001' },
+  { name: 'RITUAL BEVERAGE COMPANY',    code: 'RITBEV0001' },
+  { name: 'SharkNinja Sales Company',   code: 'SHANIN0001' },
+  { name: 'TCL NORTH AMERICA',          code: 'TCLNOR0001' },
+]
+
+function CustomerSwitcher() {
+  const [open, setOpen] = useState(false)
+  const [selected, setSelected] = useState(CUSTOMERS_LIST[0])
+  const [searchText, setSearchText] = useState('')
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const h = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', h)
+    return () => document.removeEventListener('mousedown', h)
+  }, [])
+
+  const filtered = CUSTOMERS_LIST.filter(c =>
+    `${c.name} ${c.code}`.toLowerCase().includes(searchText.toLowerCase())
+  )
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen(v => !v)}
+        className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 hover:border-primary-300 transition-all max-w-[220px]"
+      >
+        <span className="truncate">{selected.name}-{selected.code}</span>
+        <ChevronDown size={12} className={`text-gray-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-full mt-1.5 w-72 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden">
+          <div className="px-3 pt-3 pb-2">
+            <div className="relative">
+              <input
+                autoFocus
+                type="text"
+                value={searchText}
+                onChange={e => setSearchText(e.target.value)}
+                placeholder="Search..."
+                className="w-full border border-gray-200 rounded-lg pl-3 pr-8 py-2 text-xs focus:outline-none focus:border-primary-400"
+              />
+              {searchText && (
+                <button onClick={() => setSearchText('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="max-h-52 overflow-y-auto">
+            {filtered.length === 0 ? (
+              <p className="text-xs text-gray-400 text-center py-4">No customers found</p>
+            ) : filtered.map(c => (
+              <button
+                key={c.code}
+                onClick={() => { setSelected(c); setOpen(false); setSearchText('') }}
+                className={`w-full text-left px-4 py-2.5 text-xs transition-colors flex items-center justify-between gap-2 ${
+                  selected.code === c.code ? 'bg-primary-50 text-primary-700 font-semibold' : 'text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                <span>{c.name}({c.code})</span>
+                {selected.code === c.code && <span className="w-1.5 h-1.5 rounded-full bg-primary-600 shrink-0" />}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-gray-100">
+            <button onClick={() => { setOpen(false); setSearchText('') }}
+              className="px-4 py-1.5 text-xs text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">
+              Cancel
+            </button>
+            <button onClick={() => { setOpen(false); setSearchText('') }}
+              className="px-4 py-1.5 text-xs text-white bg-primary-600 rounded-lg hover:bg-primary-700 font-medium">
+              Apply
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 // ─── Header ───────────────────────────────────────────────────────────────────
 function Header() {
   const { t } = useI18n()
@@ -236,11 +325,12 @@ function Header() {
           <button onClick={() => navigate('/insights')} className="p-1.5 rounded-md hover:bg-gray-100 transition-colors group" title="Insights">
             <BarChart2 size={16} className={`transition-colors ${location.pathname === '/insights' ? 'text-emerald-600' : 'text-emerald-400 group-hover:text-emerald-600'}`} />
           </button>
+          {/* Customer Switcher */}
+          <CustomerSwitcher />
         </div>
 
         {/* Right */}
         <div className="flex items-center gap-2 ml-auto">
-          {/* Help & Support */}
           <div ref={helpRef} className="relative" data-tour="help-support">
             <button
               onClick={() => setHelpOpen(v => !v)}
@@ -266,26 +356,18 @@ function Header() {
             )}
           </div>
 
-          {/* Dark mode */}
           <button onClick={() => setDarkMode(v => !v)} className="p-1.5 rounded-md hover:bg-gray-100 transition-colors">
             {darkMode ? <Sun size={16} className="text-amber-500" /> : <Moon size={16} className="text-gray-500 hover:text-gray-700" />}
           </button>
 
-          {/* Language */}
           <LanguageSwitcher />
 
-          {/* Assistant — when closed: simple button; when open: inline header row */}
           {assistantOpen ? (
             <div className="flex items-center gap-1">
-              {/* × Assistant close */}
-              <button
-                onClick={() => setAssistantOpen(false)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
-              >
-                <X size={13} />
-                <span>Assistant</span>
+              <button onClick={() => setAssistantOpen(false)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors">
+                <X size={13} /><span>Assistant</span>
               </button>
-              {/* Controls only — no AI Assistant capsule in header */}
               <button onClick={() => setDarkMode(v => !v)} className="p-1.5 rounded-md hover:bg-gray-100 text-gray-400 transition-colors">
                 {darkMode ? <Sun size={14} className="text-amber-500" /> : <Moon size={14} />}
               </button>
@@ -294,11 +376,9 @@ function Header() {
               </button>
             </div>
           ) : (
-            <button
-              onClick={() => setAssistantOpen(true)}
+            <button onClick={() => setAssistantOpen(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white text-gray-700 border-gray-200 hover:bg-primary-50 hover:text-primary-700 hover:border-primary-200 transition-all"
-              title="Open AI Assistant"
-            >
+              title="Open AI Assistant">
               <Bot size={14} className="text-primary-500" />
               <span>Assistant</span>
             </button>
@@ -306,21 +386,17 @@ function Header() {
         </div>
       </header>
 
-      {/* ── Assistant panel — starts below header (top-14), full height ── */}
       {assistantOpen && (
         <div
           className="fixed top-14 right-0 bottom-0 z-[9999] flex flex-col bg-white border-l border-gray-200 shadow-2xl assistant-panel"
           style={{ width: `${PANEL_WIDTH}px` }}
         >
-          {/* Panel title row — AI Assistant icon + text */}
           <div className="shrink-0 flex items-center gap-2.5 px-4 py-3 border-b border-gray-100 bg-white">
             <div className="w-8 h-8 bg-violet-600 rounded-full flex items-center justify-center shrink-0">
               <Bot size={15} className="text-white" />
             </div>
             <span className="text-sm font-semibold text-gray-800">AI Assistant</span>
           </div>
-
-          {/* Chat body */}
           <AssistantBody key={resetKey} onReset={() => setResetKey(k => k + 1)} />
         </div>
       )}
