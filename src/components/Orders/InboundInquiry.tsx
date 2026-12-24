@@ -222,7 +222,7 @@ function ItemLevelModal({ record, onClose }: { record: InboundRecord; onClose: (
             <div className="flex items-center gap-1 mt-3 border-b border-gray-200">
               {([
                 { key: 'item_lines',       label: 'Item Lines' },
-                { key: 'charge_line_item', label: 'Charge Line Item' },
+                { key: 'charge_line_item', label: 'Fulfillment Charges' },
               ] as { key: 'item_lines' | 'charge_line_item'; label: string }[]).map(t => (
                 <button key={t.key} onClick={() => setActiveTab(t.key)}
                   className={`px-4 py-2 text-xs font-medium border-b-2 transition-colors -mb-px rounded-t ${
@@ -282,7 +282,7 @@ function ItemLevelModal({ record, onClose }: { record: InboundRecord; onClose: (
                 <table className="text-xs border-collapse min-w-max w-full">
                   <thead>
                     <tr className="border-b border-gray-200">
-                      {['Charge Line Id','Invoice #','Invoice Type','Invoice Status','Item Name','Description','UOM','Price Or Markup','Qty','Amount'].map(h => (
+                      {['Charge Line Id','Invoice #','Invoice Type','Invoice Status','Item Name','Description','UOM','Unit Price','Qty','Amount'].map(h => (
                         <th key={h} className="text-left py-2 px-3 font-semibold text-gray-600 text-[10px] whitespace-nowrap border-r border-gray-100 last:border-0">{h}</th>
                       ))}
                     </tr>
