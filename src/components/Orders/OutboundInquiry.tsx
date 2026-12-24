@@ -210,11 +210,11 @@ const OB_CHARGE_LINE_ITEMS = [
 
 // ─── Shipping Charge Line Items ───────────────────────────────────────────────
 const OB_SHIPPING_CHARGE_ITEMS = [
-  { chargeLineId:'SHC-0001', invoiceNo:'INV-20260701', trackingNo:'1Z88V7190347414924', invoiceType:'Transport',   invoiceStatus:'Invoiced', itemName:'Base Freight',        description:'Base LTL Freight Charge',               uom:'Shipment',  priceOrMarkup:'$87.000', qty:1, amount:'$87.00'  },
-  { chargeLineId:'SHC-0002', invoiceNo:'—',            trackingNo:'1Z88V7190347414924', invoiceType:'Transport',   invoiceStatus:'Pending',  itemName:'Fuel Surcharge',      description:'Standard Fuel Surcharge',               uom:'Shipment',  priceOrMarkup:'$14.350', qty:1, amount:'$14.35'  },
-  { chargeLineId:'SHC-0003', invoiceNo:'—',            trackingNo:'—',                  invoiceType:'Transport',   invoiceStatus:'Pending',  itemName:'Liftgate Delivery',   description:'Liftgate Delivery Fee',                 uom:'Shipment',  priceOrMarkup:'$55.000', qty:1, amount:'$55.00'  },
-  { chargeLineId:'SHC-0004', invoiceNo:'—',            trackingNo:'—',                  invoiceType:'Transport',   invoiceStatus:'Pending',  itemName:'Residential Delivery',description:'Residential Delivery Surcharge',        uom:'Shipment',  priceOrMarkup:'$22.500', qty:1, amount:'$22.50'  },
-  { chargeLineId:'SHC-0005', invoiceNo:'INV-20260704', trackingNo:'773249872610',        invoiceType:'Transport',   invoiceStatus:'Invoiced', itemName:'Insurance',           description:'Declared Value Cargo Insurance',        uom:'Shipment',  priceOrMarkup:'$8.650',  qty:1, amount:'$8.65'   },
+  { chargeLineId:'SHC-0001', invoiceNo:'INV-20260701', trackingNo:'1Z88V7190347414924', carrier:'UPS Freight',    invoiceType:'Transport', invoiceStatus:'Invoiced', itemName:'Base Freight',         description:'Base LTL Freight Charge',               uom:'Shipment', priceOrMarkup:'$87.000', qty:1, amount:'$87.00' },
+  { chargeLineId:'SHC-0002', invoiceNo:'—',            trackingNo:'1Z88V7190347414924', carrier:'UPS Freight',    invoiceType:'Transport', invoiceStatus:'Pending',  itemName:'Fuel Surcharge',       description:'Standard Fuel Surcharge',               uom:'Shipment', priceOrMarkup:'$14.350', qty:1, amount:'$14.35' },
+  { chargeLineId:'SHC-0003', invoiceNo:'—',            trackingNo:'—',                  carrier:'UPS Freight',    invoiceType:'Transport', invoiceStatus:'Pending',  itemName:'Liftgate Delivery',    description:'Liftgate Delivery Fee',                 uom:'Shipment', priceOrMarkup:'$55.000', qty:1, amount:'$55.00' },
+  { chargeLineId:'SHC-0004', invoiceNo:'—',            trackingNo:'—',                  carrier:'—',              invoiceType:'Transport', invoiceStatus:'Pending',  itemName:'Residential Delivery', description:'Residential Delivery Surcharge',        uom:'Shipment', priceOrMarkup:'$22.500', qty:1, amount:'$22.50' },
+  { chargeLineId:'SHC-0005', invoiceNo:'INV-20260704', trackingNo:'773249872610',        carrier:'FedEx Freight',  invoiceType:'Transport', invoiceStatus:'Invoiced', itemName:'Insurance',            description:'Declared Value Cargo Insurance',        uom:'Shipment', priceOrMarkup:'$8.650',  qty:1, amount:'$8.65'  },
 ]
 
 const STATUS_CLS: Record<string, string> = {
@@ -510,7 +510,7 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
                   <thead>
                     <tr className="bg-gray-50 border-b border-gray-200">
                       {(activeTab === 'shipping_charges'
-                        ? ['Charge Line Id','Invoice #','Invoice Type','Invoice Status','Tracking #','Item Name','Description','UOM','Price Or Markup','Qty','Amount']
+                        ? ['Charge Line Id','Invoice #','Invoice Type','Invoice Status','Tracking #','Carrier','Item Name','Description','UOM','Price Or Markup','Qty','Amount']
                         : ['Charge Line Id','Invoice #','Invoice Type','Invoice Status','Item Name','Description','UOM','Price Or Markup','Qty','Amount']
                       ).map(h => (
                         <th key={h} className="text-left py-2.5 px-3 font-semibold text-gray-500 text-[10px] whitespace-nowrap">{h}</th>
@@ -544,6 +544,7 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
                               <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${STATUS_CLS[r.invoiceStatus] ?? 'bg-gray-100 text-gray-500'}`}>{r.invoiceStatus}</span>
                             </td>
                             <td className="py-2.5 px-3 font-mono text-gray-600 text-[11px]">{r.trackingNo}</td>
+                            <td className="py-2.5 px-3 text-gray-600">{r.carrier}</td>
                             <td className="py-2.5 px-3 font-medium text-gray-800">{r.itemName}</td>
                             <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap" title={r.description}>{r.description}</td>
                             <td className="py-2.5 px-3 text-gray-600">{r.uom}</td>
