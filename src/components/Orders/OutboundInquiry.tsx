@@ -20,6 +20,7 @@ const OUTBOUND_COLS: { key: string; label: string }[] = [
   { key: 'poNo',                label: 'PO #' },
   { key: 'soNo',                label: 'SO #' },
   { key: 'fulfillmentCost',     label: 'Fulfillment Cost' },
+  { key: 'shippingCost',        label: 'Shipping Cost' },
   { key: 'orderNote',           label: 'Order Note' },
   { key: 'customerBol',         label: 'Customer BOL' },
   { key: 'orderBol',            label: 'Order BOL' },
@@ -86,7 +87,7 @@ interface OutboundOrder {
   id: string
   facility: string; customer: string; orderNo: string; status: string; rush: boolean
   orderType: string; loadNo: string; poNo: string; soNo: string
-  fulfillmentCost: string; orderNote: string; customerBol: string; orderBol: string; bolNote: string
+  fulfillmentCost: string; shippingCost: string; orderNote: string; customerBol: string; orderBol: string; bolNote: string
   routingStatus: string; orderCft: string; shippedCft: string; orderWeight: string; shippedWeight: string
   shippingAccountNo: string; source: string; shipNotBefore: string; shipNotLater: string
   holdAtLocation: string; holdAtCarrier: string; consolidationNo: string; refNo: string
@@ -115,7 +116,7 @@ const ORDERS: OutboundOrder[] = [
   {
     id:'1', facility:'Long Beach DC', customer:'loyal', orderNo:'OB-20260701', status:'Shipped', rush:false,
     orderType:'LTL', loadNo:'LOAD-8801', poNo:'PO-55123', soNo:'SOI-001',
-    fulfillmentCost:'$124.50', orderNote:'', customerBol:'', orderBol:'BOL-7701001', bolNote:'',
+    fulfillmentCost:'$124.50', shippingCost:'$87.00', orderNote:'', customerBol:'', orderBol:'BOL-7701001', bolNote:'',
     routingStatus:'', orderCft:'48.5', shippedCft:'48.5', orderWeight:'320', shippedWeight:'320',
     shippingAccountNo:'UPS-88001', source:'EDI', shipNotBefore:'2026-07-30 23:00', shipNotLater:'',
     holdAtLocation:'No', holdAtCarrier:'No', consolidationNo:'', refNo:'REF-20260701',
@@ -136,7 +137,7 @@ const ORDERS: OutboundOrder[] = [
   {
     id:'2', facility:'Savannah DC', customer:'ADOORN LLC', orderNo:'OB-20260702', status:'In Progress', rush:true,
     orderType:'LTL', loadNo:'LOAD-8802', poNo:'PO-55124', soNo:'SOI-002',
-    fulfillmentCost:'$210.00', orderNote:'Fragile', customerBol:'', orderBol:'BOL-7701002', bolNote:'',
+    fulfillmentCost:'$210.00', shippingCost:'$145.75', orderNote:'Fragile', customerBol:'', orderBol:'BOL-7701002', bolNote:'',
     routingStatus:'', orderCft:'72.0', shippedCft:'', orderWeight:'480', shippedWeight:'',
     shippingAccountNo:'FEDEX-44002', source:'Manual', shipNotBefore:'2025-08-04 00:00', shipNotLater:'',
     holdAtLocation:'No', holdAtCarrier:'No', consolidationNo:'', refNo:'REF-20260702',
@@ -157,7 +158,7 @@ const ORDERS: OutboundOrder[] = [
   {
     id:'3', facility:'Long Beach DC', customer:'VITA COCO', orderNo:'OB-20260703', status:'Staged', rush:false,
     orderType:'TL', loadNo:'LOAD-8803', poNo:'PO-55125', soNo:'',
-    fulfillmentCost:'$98.00', orderNote:'', customerBol:'', orderBol:'BOL-7701003', bolNote:'',
+    fulfillmentCost:'$98.00', shippingCost:'$320.00', orderNote:'', customerBol:'', orderBol:'BOL-7701003', bolNote:'',
     routingStatus:'', orderCft:'320.0', shippedCft:'', orderWeight:'4800', shippedWeight:'',
     shippingAccountNo:'UPS-88003', source:'EDI', shipNotBefore:'2025-08-01 00:00', shipNotLater:'',
     holdAtLocation:'No', holdAtCarrier:'No', consolidationNo:'CONS-001', refNo:'REF-20260703',
@@ -178,7 +179,7 @@ const ORDERS: OutboundOrder[] = [
   {
     id:'4', facility:'Savannah DC', customer:'THE ONLY BEAN LLC', orderNo:'OB-20260704', status:'Shipped', rush:false,
     orderType:'LTL', loadNo:'LOAD-8804', poNo:'PO-55126', soNo:'SOI-004',
-    fulfillmentCost:'$155.25', orderNote:'', customerBol:'', orderBol:'BOL-7701004', bolNote:'Retail ready',
+    fulfillmentCost:'$155.25', shippingCost:'$92.40', orderNote:'', customerBol:'', orderBol:'BOL-7701004', bolNote:'Retail ready',
     routingStatus:'', orderCft:'24.0', shippedCft:'24.0', orderWeight:'160', shippedWeight:'160',
     shippingAccountNo:'UPS-88004', source:'API', shipNotBefore:'2025-03-14 00:00', shipNotLater:'',
     holdAtLocation:'No', holdAtCarrier:'No', consolidationNo:'', refNo:'REF-20260704',
@@ -198,15 +199,22 @@ const ORDERS: OutboundOrder[] = [
   },
 ]
 
-// ─── Charge Line Items ────────────────────────────────────────────────────────
+// ─── Fulfillment Charge Line Items ───────────────────────────────────────────
 const OB_CHARGE_LINE_ITEMS = [
   { chargeLineId:'CLN-0001', invoiceNo:'—',            invoiceType:'Storage',     invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly',                 uom:'Large Bin', priceOrMarkup:'$4.000',  qty:2,    amount:'$8.00'      },
   { chargeLineId:'CLN-0002', invoiceNo:'—',            invoiceType:'Storage',     invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;REGULAR PALLET',  uom:'Pallet',    priceOrMarkup:'$9.000',  qty:2477, amount:'$22,293.00' },
   { chargeLineId:'CLN-0003', invoiceNo:'—',            invoiceType:'Storage',     invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;OVERSIZED PALLET', uom:'Pallet',    priceOrMarkup:'$11.700', qty:9,    amount:'$105.30'    },
   { chargeLineId:'CLN-0004', invoiceNo:'—',            invoiceType:'Storage',     invoiceStatus:'Pending',  itemName:'Recurring Storage', description:'Rate by Capacity Type - Monthly;REGULAR PALLET',  uom:'Rack',      priceOrMarkup:'$9.000',  qty:359,  amount:'$3,231.00'  },
   { chargeLineId:'CLN-0005', invoiceNo:'INV-20260701', invoiceType:'Fulfillment', invoiceStatus:'Invoiced', itemName:'Pick & Pack',        description:'Standard Pick & Pack Fee Per Unit',               uom:'EA',        priceOrMarkup:'$0.450',  qty:1,    amount:'$0.45'      },
-  { chargeLineId:'CLN-0006', invoiceNo:'INV-20260701', invoiceType:'Transport',   invoiceStatus:'Invoiced', itemName:'Base Freight',       description:'Base LTL Freight Charge',                         uom:'Shipment',  priceOrMarkup:'$87.000', qty:1,    amount:'$87.00'     },
-  { chargeLineId:'CLN-0007', invoiceNo:'—',            invoiceType:'Transport',   invoiceStatus:'Pending',  itemName:'Fuel Surcharge',     description:'Standard Fuel Surcharge',                         uom:'Shipment',  priceOrMarkup:'$14.350', qty:1,    amount:'$14.35'     },
+]
+
+// ─── Shipping Charge Line Items ───────────────────────────────────────────────
+const OB_SHIPPING_CHARGE_ITEMS = [
+  { chargeLineId:'SHC-0001', invoiceNo:'INV-20260701', invoiceType:'Transport',   invoiceStatus:'Invoiced', itemName:'Base Freight',       description:'Base LTL Freight Charge',                         uom:'Shipment',  priceOrMarkup:'$87.000', qty:1, amount:'$87.00'  },
+  { chargeLineId:'SHC-0002', invoiceNo:'—',            invoiceType:'Transport',   invoiceStatus:'Pending',  itemName:'Fuel Surcharge',     description:'Standard Fuel Surcharge',                         uom:'Shipment',  priceOrMarkup:'$14.350', qty:1, amount:'$14.35'  },
+  { chargeLineId:'SHC-0003', invoiceNo:'—',            invoiceType:'Transport',   invoiceStatus:'Pending',  itemName:'Liftgate Delivery',  description:'Liftgate Delivery Fee',                           uom:'Shipment',  priceOrMarkup:'$55.000', qty:1, amount:'$55.00'  },
+  { chargeLineId:'SHC-0004', invoiceNo:'—',            invoiceType:'Transport',   invoiceStatus:'Pending',  itemName:'Residential Delivery',description:'Residential Delivery Surcharge',                 uom:'Shipment',  priceOrMarkup:'$22.500', qty:1, amount:'$22.50'  },
+  { chargeLineId:'SHC-0005', invoiceNo:'INV-20260704', invoiceType:'Transport',   invoiceStatus:'Invoiced', itemName:'Insurance',          description:'Declared Value Cargo Insurance',                  uom:'Shipment',  priceOrMarkup:'$8.650',  qty:1, amount:'$8.65'   },
 ]
 
 const STATUS_CLS: Record<string, string> = {
@@ -397,7 +405,7 @@ const ITEM_LEVEL_MOCK = {
 }
 
 function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClose: () => void }) {
-  const [activeTab, setActiveTab] = useState<'item_lines' | 'charge_line_item'>('item_lines')
+  const [activeTab, setActiveTab] = useState<'item_lines' | 'fulfillment_charges' | 'shipping_charges'>('item_lines')
 
   const item = order.items[0] ?? ITEM_LEVEL_MOCK
   const cols1 = ['Item Id','Short Description','Description','Lot #','Expiration Date','Grade','Supplier','Title','Order Qty','Committed Qty','Shipped Qty','UOM','Shipped Weight','Order Total CFT','Order Weight']
@@ -424,9 +432,10 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
         {/* Tab bar */}
         <div className="flex items-end border-b border-gray-200 px-6 bg-white">
           {([
-            { key: 'item_lines',       label: 'Item Lines' },
-            { key: 'charge_line_item', label: 'Charge Line Item' },
-          ] as { key: 'item_lines' | 'charge_line_item'; label: string }[]).map(t => (
+            { key: 'item_lines',           label: 'Item Lines' },
+            { key: 'fulfillment_charges',  label: 'Fulfillment Charges' },
+            { key: 'shipping_charges',     label: 'Shipping Charges' },
+          ] as { key: 'item_lines' | 'fulfillment_charges' | 'shipping_charges'; label: string }[]).map(t => (
             <button key={t.key} onClick={() => setActiveTab(t.key)}
               className={`px-4 py-3 text-xs font-medium border-b-2 transition-colors -mb-px ${
                 activeTab === t.key ? 'border-primary-600 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -494,7 +503,7 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
             </div>
           )}
 
-          {activeTab === 'charge_line_item' && (
+          {(activeTab === 'fulfillment_charges' || activeTab === 'shipping_charges') && (
             <div className="px-5 py-4">
               <div className="border border-gray-200 rounded-xl overflow-hidden">
                 <table className="w-full text-xs">
@@ -506,7 +515,7 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
-                    {OB_CHARGE_LINE_ITEMS.map((r, i) => (
+                    {(activeTab === 'fulfillment_charges' ? OB_CHARGE_LINE_ITEMS : OB_SHIPPING_CHARGE_ITEMS).map((r, i) => (
                       <tr key={i} className="hover:bg-gray-50/60">
                         <td className="py-2.5 px-3 font-mono text-gray-700">{r.chargeLineId}</td>
                         <td className="py-2.5 px-3 text-gray-500">{r.invoiceNo}</td>
@@ -524,7 +533,9 @@ function ItemLevelDetailsModal({ order, onClose }: { order: OutboundOrder; onClo
                     ))}
                   </tbody>
                 </table>
-                <div className="px-4 py-2 border-t border-gray-100 text-[10px] text-gray-400">{OB_CHARGE_LINE_ITEMS.length} items per page</div>
+                <div className="px-4 py-2 border-t border-gray-100 text-[10px] text-gray-400">
+                  {(activeTab === 'fulfillment_charges' ? OB_CHARGE_LINE_ITEMS : OB_SHIPPING_CHARGE_ITEMS).length} items per page
+                </div>
               </div>
             </div>
           )}
@@ -547,7 +558,7 @@ export default function OutboundInquiry() {
     const m: Record<string, string> = {
       facility: row.facility, customer: row.customer, orderNo: row.orderNo,
       status: '', rush: '', orderType: row.orderType, loadNo: row.loadNo, poNo: row.poNo, soNo: row.soNo || '—',
-      fulfillmentCost: row.fulfillmentCost || '—', orderNote: row.orderNote || '—',
+      fulfillmentCost: row.fulfillmentCost || '—', shippingCost: row.shippingCost || '—', orderNote: row.orderNote || '—',
       customerBol: row.customerBol || '—', orderBol: row.orderBol || '—', bolNote: row.bolNote || '—',
       routingStatus: row.routingStatus || '—', orderCft: row.orderCft || '—', shippedCft: row.shippedCft || '—',
       orderWeight: row.orderWeight || '—', shippedWeight: row.shippedWeight || '—',
@@ -702,6 +713,9 @@ export default function OutboundInquiry() {
                     )
                     if (col.key === 'fulfillmentCost') return (
                       <td key={col.key} className="py-2.5 px-3 whitespace-nowrap font-medium text-emerald-700">{row.fulfillmentCost}</td>
+                    )
+                    if (col.key === 'shippingCost') return (
+                      <td key={col.key} className="py-2.5 px-3 whitespace-nowrap font-medium text-blue-700">{row.shippingCost}</td>
                     )
                     if (col.key === '_attachment') return (
                       <td key={col.key} className="py-2.5 px-3 whitespace-nowrap">
